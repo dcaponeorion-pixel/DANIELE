@@ -610,6 +610,17 @@
         .dot-mon b { text-align: right; } .dot-mon em { font-style: normal; color: #5b6573; text-align: right; }
         .dot-bar { height: 14px; background: #eef2fa; border-radius: 7px; overflow: hidden; }
         .dot-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ff6600, #ff9a4d); border-radius: 7px; }
+        .dot-ord-opt { margin: 4px 0 12px; display: inline-flex; gap: 8px; align-items: center; font-weight: 700; cursor: pointer; }
+        .dot-ord { border: 2px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; background: #fff; }
+        .dot-ord-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        .dot-ord-h b { font-size: 1.1rem; color: var(--unieuro-blue-dark); text-transform: uppercase; }
+        .dot-ord-h span { font-weight: 800; color: #5b6573; }
+        .dot-sizes { display: flex; flex-wrap: wrap; gap: 10px; }
+        .dot-size { min-width: 92px; border-radius: 12px; background: #fff4ec; border: 2px solid #ffb27a; padding: 8px 10px; text-align: center; }
+        .dot-size .z { display: block; font-weight: 900; color: var(--unieuro-blue-dark); font-size: .95rem; }
+        .dot-size .q { display: block; font-weight: 900; font-size: 1.7rem; color: #ff6600; line-height: 1.1; }
+        .dot-size .w { display: block; font-size: .75rem; color: #5b6573; margin-top: 3px; line-height: 1.25; }
+        .dot-ord-tot { margin-top: 10px; padding-top: 10px; border-top: 2px dashed var(--border); font-weight: 900; font-size: 1.05rem; text-align: right; }
         .dp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .dot-hist { display: grid; gap: 6px; max-height: 50vh; overflow: auto; }
         .dot-hist > div { display: grid; grid-template-columns: 90px minmax(0, 1fr) 80px auto; gap: 8px; align-items: center; border-bottom: 1px solid var(--border); padding: 6px 0; font-size: .9rem; }
@@ -1027,6 +1038,19 @@
                     </div>
                     <p class="hint-left">Le richieste che i dipendenti fanno dall'app (Utility → Dotazioni personali). Il dipendente riceve un avviso a ogni cambio di stato. Nella spesa contano le richieste <b>Approvate</b> e <b>Consegnate</b>.</p>
                     <div id="dotPendList"><div class="chat-empty">Carico…</div></div>
+                </div>
+                <div class="card">
+                    <div class="dot-head">
+                        <h2>Da ordinare <span class="count" id="dotOrdCount">0</span></h2>
+                        <div class="dot-exp">
+                            <button type="button" class="btn btn-small btn-tool" id="dotOrdCopy">Copia elenco</button>
+                            <button type="button" class="btn btn-small btn-success" id="dotOrdXlsx">Excel</button>
+                            <button type="button" class="btn btn-small btn-del" id="dotOrdPdf">PDF</button>
+                        </div>
+                    </div>
+                    <p class="hint-left">Totale per prodotto e taglia delle richieste <b>approvate</b> e non ancora consegnate: è l'ordine da fare al fornitore. Quando consegni, premi "Consegnata" e la richiesta esce da qui.</p>
+                    <label class="selall dot-ord-opt"><input type="checkbox" id="dotOrdWait"> Includi anche le richieste ancora in attesa</label>
+                    <div id="dotOrdList"></div>
                 </div>
                 <div class="card">
                     <div class="dot-head">
@@ -1607,8 +1631,68 @@
                         <button type="button" class="btn btn-small btn-del" data-dp="toggle">${p.active ? 'Nascondi' : 'Rendi visibile'}</button>
                         <button type="button" class="btn btn-small btn-danger" data-dp="del">Elimina</button></div></td>
                 </tr>`).join('') : '<tr><td colspan="6" class="empty">Nessun prodotto: premi "+ Nuovo prodotto" (es. Felpa, Polo, Giacca…).</td></tr>';
+            renderDotOrder();
             renderDotReport();
         }
+        /* ---------- da ordinare: totale per prodotto e taglia ---------- */
+        const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', 'XXXL', '3XL', '4XL', '5XL'];
+        function pz(n) { return n + (n === 1 ? ' pezzo' : ' pezzi'); }
+        function dotOrder() {
+            const withWait = $('dotOrdWait').checked;
+            const list = dot.requests.filter(r => r.status === 'Approvata' || (withWait && r.status === 'In attesa'));
+            const byProd = {};
+            list.forEach(r => {
+                const p = byProd[r.prod] || (byProd[r.prod] = { prod: r.prod, pcs: 0, eur: 0, sizes: {} });
+                const k = r.size || 'Taglia unica';
+                const z = p.sizes[k] || (p.sizes[k] = { size: k, qty: 0, who: [] });
+                z.qty += r.qty; z.who.push(r.name + (r.qty > 1 ? ' ×' + r.qty : '') + (r.status === 'In attesa' ? ' (in attesa)' : ''));
+                p.pcs += r.qty; p.eur += r.total;
+            });
+            return Object.values(byProd).sort((a, b) => a.prod.localeCompare(b.prod)).map(p => {
+                const cat = (dot.products.find(x => x.name === p.prod) || {}).sizesList || [];
+                const rank = z => { const i = cat.indexOf(z); if (i >= 0) return i; const j = SIZE_ORDER.indexOf(z); return j >= 0 ? 100 + j : (/^\d+$/.test(z) ? 200 + +z : 999); };
+                p.sizes = Object.values(p.sizes).sort((a, b) => rank(a.size) - rank(b.size) || a.size.localeCompare(b.size));
+                p.eur = Math.round(p.eur * 100) / 100;
+                return p;
+            });
+        }
+        function renderDotOrder() {
+            const O = dotOrder(), pcs = O.reduce((a, p) => a + p.pcs, 0), tot = O.reduce((a, p) => a + p.eur, 0);
+            $('dotOrdCount').textContent = pcs;
+            $('dotOrdList').innerHTML = O.length ? O.map(p => `
+                <div class="dot-ord">
+                    <div class="dot-ord-h"><b>${esc(p.prod)}</b><span>${pz(p.pcs)} · ${eur(p.eur)}</span></div>
+                    <div class="dot-sizes">${p.sizes.map(z => `<div class="dot-size"><span class="z">${esc(z.size)}</span><span class="q">${z.qty}</span><span class="w">${z.who.map(esc).join('<br>')}</span></div>`).join('')}</div>
+                </div>`).join('') + `<div class="dot-ord-tot">TOTALE ORDINE: ${pz(pcs)} · ${eur(tot)}</div>`
+                : '<div class="chat-empty">Niente da ordinare: nessuna richiesta approvata in sospeso.</div>';
+        }
+        function dotOrderText() {
+            const O = dotOrder();
+            if (!O.length) return '';
+            return 'ORDINE DOTAZIONI - ' + new Date().toLocaleDateString('it-IT') + '\n\n' + O.map(p => p.prod.toUpperCase() + ' (' + p.pcs + ' pz)\n' + p.sizes.map(z => '  ' + z.size + ': ' + z.qty).join('\n')).join('\n\n')
+                + '\n\nTOTALE: ' + O.reduce((a, p) => a + p.pcs, 0) + ' pezzi';
+        }
+        $('dotOrdWait').addEventListener('change', renderDotOrder);
+        $('dotOrdCopy').addEventListener('click', async () => {
+            const t = dotOrderText(); if (!t) { toast('Niente da ordinare.'); return; }
+            try { await navigator.clipboard.writeText(t); toast('Elenco copiato: incollalo in WhatsApp o nell\'email al fornitore.', 5000); }
+            catch (e) { showModal({ title: 'Elenco da ordinare', okText: 'Chiudi', body: '<textarea readonly style="width:100%;min-height:260px">' + esc(t) + '</textarea><p class="muted">Seleziona tutto e copia.</p>' }); }
+        });
+        $('dotOrdXlsx').addEventListener('click', () => {
+            const O = dotOrder(); if (!O.length) { toast('Niente da ordinare.'); return; }
+            const rows = []; O.forEach(p => p.sizes.forEach(z => rows.push([p.prod, z.size, z.qty, z.who.join(', ')])));
+            rows.push(['TOTALE', '', O.reduce((a, p) => a + p.pcs, 0), '']);
+            const sum = O.map(p => [p.prod, p.pcs, p.eur]);
+            saveBlobAdmin(buildXlsxMulti([
+                { name: 'Da ordinare', header: ['Prodotto', 'Taglia', 'Quantità', 'Per chi'], widths: [28, 14, 10, 60], rows },
+                { name: 'Totale per prodotto', header: ['Prodotto', 'Pezzi', 'Spesa (€)'], widths: [28, 10, 14], rows: sum }
+            ]), 'ordine_dotazioni_' + isoOf(new Date()) + '.xlsx');
+        });
+        $('dotOrdPdf').addEventListener('click', () => {
+            const O = dotOrder(); if (!O.length) { toast('Niente da ordinare.'); return; }
+            saveBlobAdmin(makeDotPdf(O), 'ordine_dotazioni_' + isoOf(new Date()) + '.pdf');
+        });
+
         function dotStats(P) {
             P = P || dotPeriod();
             const inP = dot.requests.filter(r => dotInPeriod(r, P)), cnt = inP.filter(dotCounts);
@@ -1780,7 +1864,7 @@
             saveBlobAdmin(buildXlsxMulti(sheets), 'dotazioni_' + lab.replace(/[^A-Za-z0-9]+/g, '_') + '.xlsx');
         });
         $('dotPdf').addEventListener('click', () => { if (dotLoaded) saveBlobAdmin(makeDotPdf(), 'dotazioni_' + dotPeriodLabel().replace(/[^A-Za-z0-9]+/g, '_') + '.pdf'); });
-        function makeDotPdf() {
+        function makeDotPdf(ORD) {
             const P = dotPeriod(), S = dotStats(P);
             const PW = 842, PH = 595, M = 30;
             const mc = document.createElement('canvas').getContext('2d');
@@ -1811,9 +1895,18 @@
             const title = t => { ensure(40); text(t, M, y, 12, true, '#002b66'); y += 18; };
             newPage();
             rect(0, 0, PW, 54, '#002b66'); rect(0, 54, PW, 3, '#ff6600');
-            text('HR Orion - Resoconto dotazioni personali', M, 14, 20, true, '#ffffff');
+            text(ORD ? 'HR Orion - Ordine dotazioni da fare' : 'HR Orion - Resoconto dotazioni personali', M, 14, 20, true, '#ffffff');
             text(nowLabel().replace('Stampato il', 'Generato il'), M, 38, 9, false, '#dbe4f5');
-            y = 70; text('Periodo: ' + dotPeriodLabel(P) + '  -  nella spesa contano le richieste Approvate e Consegnate', M, y, 9.5, false, '#333333'); y += 20;
+            y = 70;
+            if (ORD) {
+                const pcs = ORD.reduce((a, p) => a + p.pcs, 0);
+                text('Richieste approvate e non ancora consegnate' + ($('dotOrdWait').checked ? ' (incluse quelle in attesa)' : '') + ' - totale ' + pcs + ' pezzi', M, y, 9.5, false, '#333333'); y += 20;
+                ORD.forEach(p => {
+                    title(p.prod.toUpperCase() + '  -  ' + pz(p.pcs));
+                    table([{ t: 'Taglia', w: 14 }, { t: 'Quantita', w: 10, a: 'r' }, { t: 'Per chi', w: 76 }], p.sizes.map(z => ({ cells: [z.size, String(z.qty), z.who.join(', ')] })).concat([{ cells: ['TOTALE', String(p.pcs), ''], bold: true, fill: '#dbe4f5' }]));
+                });
+                ensure(30); rect(M, y, PW - 2 * M, 26, '#ff6600'); text('TOTALE ORDINE: ' + pcs + ' pezzi', M + 10, y + 7, 13, true, '#ffffff'); y += 30;
+            } else { text('Periodo: ' + dotPeriodLabel(P) + '  -  nella spesa contano le richieste Approvate e Consegnate', M, y, 9.5, false, '#333333'); y += 20;
             const k = [[eur(S.eur), 'Spesa'], [String(S.pcs), 'Pezzi'], [String(S.list.length), 'Richieste'], [String(S.wait), 'In attesa']];
             const kw = (PW - 2 * M - 3 * 10) / 4;
             k.forEach((it, i) => { const x = M + i * (kw + 10); rect(x, y, kw, 44, '#eef2fa'); text(it[0], x, y + 6, 18, true, '#ff6600', 'c', kw); text(it[1], x, y + 30, 9, true, '#002b66', 'c', kw); });
@@ -1827,6 +1920,7 @@
             title('Movimenti (' + S.list.length + ')');
             table([{ t: 'Data', w: 12 }, { t: 'Dipendente', w: 22 }, { t: 'Prodotto', w: 24 }, { t: 'Q.ta', w: 6, a: 'r' }, { t: 'Totale', w: 11, a: 'r' }, { t: 'Stato', w: 11 }, { t: 'Note', w: 30 }],
                 S.list.map(r => ({ cells: [dotDate(r.at), r.name, r.prod + (r.size ? ' (' + r.size + ')' : ''), String(r.qty), eur(r.total), r.status, [r.empNote, r.admNote].filter(Boolean).join(' / ') || '-'] })));
+            }
             pages.forEach((p, i) => { ops = p; text('Pagina ' + (i + 1) + ' di ' + pages.length, PW - M - 100, PH - 22, 8, false, '#666666', 'r', 100); text('HR Orion', M, PH - 22, 8, false, '#666666'); });
             const enc = s => { const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255; return u; };
             const parts = [], offs = []; let len = 0;
