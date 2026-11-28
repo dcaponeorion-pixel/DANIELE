@@ -587,7 +587,7 @@
         @media (max-width: 768px) { .nav-home-container { align-items: stretch; } .dash-actions { justify-content: center; } }
         .emp-grid > .card { margin: 0; }
         .emp-grid[hidden] { display: none !important; }
-        .emp-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .emp-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
         .emp-tile { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; padding: 10px 12px; border: 2px solid #111; border-radius: 16px; background: #fff; color: var(--unieuro-blue-dark); font: inherit; font-weight: 900; font-size: 1rem; text-transform: uppercase; letter-spacing: .4px; cursor: pointer; }
         .emp-tile span { font-size: 1.4rem; }
         .emp-tile.active { background: var(--unieuro-orange); color: #fff; border-color: #111; box-shadow: 0 4px 12px rgba(255,102,0,.35); }
@@ -621,6 +621,23 @@
         .dot-size .q { display: block; font-weight: 900; font-size: 1.7rem; color: #ff6600; line-height: 1.1; }
         .dot-size .w { display: block; font-size: .75rem; color: #5b6573; margin-top: 3px; line-height: 1.25; }
         .dot-ord-tot { margin-top: 10px; padding-top: 10px; border-top: 2px dashed var(--border); font-weight: 900; font-size: 1.05rem; text-align: right; }
+        .spe-filters { grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 10px 0 14px; }
+        .spe-exp { margin: 4px 0 6px; justify-content: flex-end; }
+        .spe-reports { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+        .spe-nofile { color: #c62828; font-weight: 800; font-size: .85rem; margin-right: 6px; }
+        tr.spe-rej td { background: #fff1f1; color: #7a2a2a; }
+        .spe-perm { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+        .spe-sw { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 2px solid var(--border); border-radius: 12px; cursor: pointer; font-weight: 800; background: #fff; }
+        .spe-sw.off { opacity: .6; }
+        .spe-sw input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+        .spe-sw i { flex: 0 0 44px; height: 24px; border-radius: 12px; background: #c7ccd4; position: relative; transition: background .15s; }
+        .spe-sw i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+        .spe-sw input:checked + i { background: #1e8e3e; }
+        .spe-sw input:checked + i::after { left: 23px; }
+        .spe-sw input:focus-visible + i { outline: 3px solid #ff6600; outline-offset: 2px; }
+        .spe-sw em { font-weight: 600; color: #5b6573; font-style: normal; }
+        @media (max-width: 1100px) { .spe-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); } .spe-reports { grid-template-columns: 1fr; } }
+        @media (max-width: 700px) { .spe-filters { grid-template-columns: 1fr 1fr; } }
         .dp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .dot-hist { display: grid; gap: 6px; max-height: 50vh; overflow: auto; }
         .dot-hist > div { display: grid; grid-template-columns: 90px minmax(0, 1fr) 80px auto; gap: 8px; align-items: center; border-bottom: 1px solid var(--border); padding: 6px 0; font-size: .9rem; }
@@ -960,6 +977,7 @@
                 <div class="emp-switch" id="empSwitch">
                     <button type="button" class="emp-tile active" data-esub="main"><span>👥</span>Dipendenti e comunicazioni</button>
                     <button type="button" class="emp-tile" data-esub="dot"><span>👕</span>Dotazioni personali <b class="tab-badge" id="dotPendBadge" hidden>0</b></button>
+                    <button type="button" class="emp-tile" data-esub="spese"><span>🧾</span>Spese negozio <b class="tab-badge" id="speBadge" hidden>0</b></button>
                 </div>
                 <div class="emp-grid" data-esec="main">
                 <!-- MESSAGGI AI DIPENDENTI -->
@@ -1108,6 +1126,68 @@
                     <div id="dotMovPager"></div>
                 </div>
                 </div><!-- /dotazioni -->
+                <!-- ============ SPESE NEGOZIO ============ -->
+                <div class="emp-grid" data-esec="spese" hidden>
+                <div class="card">
+                    <div class="dot-head">
+                        <h2>Spese negozio <span class="count" id="speCount">0</span></h2>
+                        <div class="dot-exp">
+                            <button type="button" class="btn btn-small btn-success" id="speAdd">+ Nuova spesa</button>
+                            <button type="button" class="btn btn-small btn-tool" id="speReload">Aggiorna</button>
+                        </div>
+                    </div>
+                    <p class="hint-left">Le spese fatte per il negozio (carta aziendale, contanti…) con scontrino o fattura. Le inseriscono l'ufficio e i dipendenti autorizzati, da Utility → Spese negozio. Nel totale contano le spese <b>Verificate</b> e quelle <b>Da verificare</b>; le <b>Respinte</b> no.</p>
+                    <div class="filters-grid spe-filters">
+                        <div><label for="speYear">Anno</label><select id="speYear"></select></div>
+                        <div><label for="speMonth">Mese</label><select id="speMonth"></select></div>
+                        <div><label for="speWho">Chi</label><select id="speWho"><option value="ALL">Tutti</option></select></div>
+                        <div><label for="speCatF">Categoria</label><select id="speCatF"><option value="ALL">Tutte</option></select></div>
+                        <div><label for="speStF">Stato</label><select id="speStF"><option value="ALL">Tutti</option><option>Da verificare</option><option>Verificata</option><option>Respinta</option></select></div>
+                    </div>
+                    <div class="kpis" id="speKpis"></div>
+                    <div class="dot-exp spe-exp">
+                        <button type="button" class="btn btn-small btn-success" id="speXlsx">Esporta Excel</button>
+                        <button type="button" class="btn btn-small btn-del" id="spePdf">Esporta PDF</button>
+                    </div>
+                    <h3 class="dot-sub">Elenco spese</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>Data</th><th>Chi</th><th>Dove / cosa</th><th>Categoria</th><th>Importo</th><th>Stato</th><th>Scontrino</th><th>Azioni</th></tr></thead>
+                            <tbody id="speBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="spePager"></div>
+                    <div class="spe-reports">
+                        <div>
+                            <h3 class="dot-sub">Per persona</h3>
+                            <div class="table-responsive"><table><thead><tr><th>Chi</th><th>Spese</th><th>Totale</th></tr></thead><tbody id="speByWho"></tbody></table></div>
+                        </div>
+                        <div>
+                            <h3 class="dot-sub">Per categoria</h3>
+                            <div class="table-responsive"><table><thead><tr><th>Categoria</th><th>Spese</th><th>Totale</th></tr></thead><tbody id="speByCat"></tbody></table></div>
+                        </div>
+                        <div>
+                            <h3 class="dot-sub">Per pagamento</h3>
+                            <div class="table-responsive"><table><thead><tr><th>Pagato con</th><th>Spese</th><th>Totale</th></tr></thead><tbody id="speByPay"></tbody></table></div>
+                        </div>
+                    </div>
+                    <div id="speMonthsBox">
+                        <h3 class="dot-sub">Mese per mese</h3>
+                        <div class="dot-months" id="speMonths"></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="dot-head">
+                        <h2>Chi può inserire spese</h2>
+                        <div class="dot-exp">
+                            <button type="button" class="btn btn-small btn-success" data-spp="all1">Autorizza tutti</button>
+                            <button type="button" class="btn btn-small btn-del" data-spp="all0">Togli a tutti</button>
+                        </div>
+                    </div>
+                    <p class="hint-left">Solo i dipendenti con l'interruttore acceso vedono il pulsante <b>Spese negozio</b> in Utility (es. chi ha la carta aziendale). L'elenco segue la Gestione dipendenti.</p>
+                    <div class="spe-perm" id="spePerm"></div>
+                </div>
+                </div><!-- /spese -->
             </section>
             <!-- ============ ANDAMENTO NEGOZIO ============ -->
             <section class="tab-panel" id="tab-shop">
@@ -1193,7 +1273,7 @@
     <div id="toast" class="toast" hidden></div>
 
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxYM9cw0hMVDujHDhm4Y1H7DL_tKsV6Q1Jxpx9rKGRz3Y0M9ARMcLf2Qn__5PPJYmY/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxG8RELGeWqpyC_X8sAX4d992yiDInWlnXAEEFomKZxSiCL9TUGCysWgu69IG-MkqIO/exec";
 
         // Chiamata verso Google Script: prima via JSONP (tag script), se non va via fetch (piano B)
         function jsonpOnce(params, timeoutMs) {
@@ -1444,8 +1524,9 @@
                     showTab('requests');
                     if (window.HRN) HRN.start();
                     let sub = 'main'; try { sub = localStorage.getItem('hr_empsub') || 'main'; } catch (e) {}
-                    showEmpSub(sub === 'dot' ? 'dot' : 'main');
+                    showEmpSub(sub === 'dot' || sub === 'spese' ? sub : 'main');
                     if (sub !== 'dot') loadDot(true);
+                    if (sub !== 'spese') loadSpeAdm(true);
                 } else if ((a && a.error === 'password') || (b && b.error === 'password')) {
                     setLoginMsg('err', 'Password errata.');
                 } else {
@@ -1940,12 +2021,294 @@
             return new Blob(parts, { type: 'application/pdf' });
         }
 
+        /* ================= SPESE NEGOZIO ================= */
+        let spe = { items: [], employees: [], cats: [], pays: [] }, speLoaded = false, spePage = 1;
+        function speDmy(iso) { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] + '/' + m[1] : String(iso || ''); }
+        function speCounts(x) { return x.status !== 'Respinta'; }
+        function speWhoLabel(by) { return String(by || '').replace(/^Ufficio: /, 'Ufficio (') + (/^Ufficio: /.test(by) ? ')' : ''); }
+        function speBadgeCls(st) { return st === 'Verificata' ? 'badge-approved' : st === 'Respinta' ? 'badge-rejected' : 'badge-pending'; }
+        function speP() { return { y: $('speYear').value, m: $('speMonth').value, who: $('speWho').value, cat: $('speCatF').value, st: $('speStF').value }; }
+        function speIn(x, P) { return x.date.slice(0, 4) === P.y && (!P.m || x.date.slice(5, 7) === P.m) && (P.who === 'ALL' || x.by === P.who) && (P.cat === 'ALL' || x.category === P.cat) && (P.st === 'ALL' || x.status === P.st); }
+        function spePLabel(P) { P = P || speP(); return (P.m ? MESI[+P.m - 1] + ' ' : 'Anno ') + P.y + (P.who !== 'ALL' ? ' - ' + speWhoLabel(P.who) : '') + (P.cat !== 'ALL' ? ' - ' + P.cat : '') + (P.st !== 'ALL' ? ' - ' + P.st : ''); }
+        async function loadSpeAdm(silent) {
+            try {
+                const d = await jsonp({ action: 'spesadm', password: adminPassword }, 25000);
+                if (d && d.ok) { spe = d; speLoaded = true; renderSpeAdm(); }
+                else if (!silent) toast((d && d.error) || 'Spese non caricate.');
+            } catch (err) { if (!silent) toast('Spese non caricate: controlla la connessione.'); }
+        }
+        function speFill() {
+            const yNow = String(new Date().getFullYear());
+            const years = [...new Set(spe.items.map(x => x.date.slice(0, 4)).filter(y => /^\d{4}$/.test(y)).concat([yNow]))].sort().reverse();
+            const keep = (id, val) => { const el = $(id); if ([...el.options].some(o => o.value === val)) el.value = val; };
+            const y0 = $('speYear').value || yNow; $('speYear').innerHTML = years.map(y => `<option>${y}</option>`).join(''); keep('speYear', y0); if (!$('speYear').value) $('speYear').value = yNow;
+            if (!$('speMonth').options.length) $('speMonth').innerHTML = '<option value="">Tutto l\'anno</option>' + MESI.map((m, i) => `<option value="${pad2(i + 1)}">${m}</option>`).join('');
+            const w0 = $('speWho').value || 'ALL', who = [...new Set(spe.employees.filter(e => e.spese).map(e => e.name).concat(spe.items.map(x => x.by)))].sort();
+            $('speWho').innerHTML = '<option value="ALL">Tutti</option>' + who.map(n => `<option value="${esc(n)}">${esc(speWhoLabel(n))}</option>`).join(''); keep('speWho', w0); if (!$('speWho').value) $('speWho').value = 'ALL';
+            const c0 = $('speCatF').value || 'ALL', cats = [...new Set(spe.items.map(x => x.category))].sort();
+            $('speCatF').innerHTML = '<option value="ALL">Tutte</option>' + cats.map(c => `<option>${esc(c)}</option>`).join(''); keep('speCatF', c0); if (!$('speCatF').value) $('speCatF').value = 'ALL';
+        }
+        function speStats(P) {
+            P = P || speP();
+            const list = spe.items.filter(x => speIn(x, P)).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (a.id < b.id ? 1 : -1));
+            const cnt = list.filter(speCounts), r2 = v => Math.round(v * 100) / 100;
+            const group = key => { const o = {}; cnt.forEach(x => { const k = key(x); const g = o[k] || (o[k] = { n: k, c: 0, eur: 0 }); g.c++; g.eur += x.amount; }); return Object.values(o).map(g => (g.eur = r2(g.eur), g)).sort((a, b) => b.eur - a.eur); };
+            const months = MESI.map(m => ({ m, c: 0, eur: 0 }));
+            spe.items.filter(x => speCounts(x) && speIn(x, Object.assign({}, P, { m: '' }))).forEach(x => { const o = months[+x.date.slice(5, 7) - 1]; if (o) { o.c++; o.eur = r2(o.eur + x.amount); } });
+            return { list, tot: r2(cnt.reduce((a, x) => a + x.amount, 0)), n: cnt.length, wait: list.filter(x => x.status === 'Da verificare').length,
+                     nofile: list.filter(x => !x.hasFile && x.status !== 'Respinta').length, byWho: group(x => speWhoLabel(x.by)), byCat: group(x => x.category), byPay: group(x => x.pay), months };
+        }
+        function renderSpeAdm() {
+            speFill();
+            const P = speP(), S = speStats(P);
+            const nWait = spe.items.filter(x => x.status === 'Da verificare').length;
+            $('speBadge').textContent = nWait; $('speBadge').hidden = !nWait;
+            $('speCount').textContent = S.list.length;
+            $('speKpis').innerHTML = [[eur(S.tot), 'Totale ' + spePLabel(P)], [S.n, 'Spese conteggiate'], [S.wait, 'Da verificare'], [S.nofile, 'Senza scontrino']]
+                .map(k => `<div class="kpi"><b>${k[0]}</b><span>${esc(k[1])}</span></div>`).join('');
+            const per = 25, pages = Math.max(1, Math.ceil(S.list.length / per)); spePage = Math.min(spePage, pages);
+            const rows = S.list.slice((spePage - 1) * per, spePage * per);
+            $('speBody').innerHTML = rows.length ? rows.map(x => `
+                <tr data-id="${esc(x.id)}" class="${x.status === 'Respinta' ? 'spe-rej' : ''}">
+                    <td data-label="Data">${speDmy(x.date)}</td>
+                    <td data-label="Chi"><strong>${esc(speWhoLabel(x.by))}</strong></td>
+                    <td data-label="Dove / cosa"><b>${esc(x.supplier || '—')}</b>${x.note ? `<div class="dot-req-meta">${esc(x.note)}</div>` : ''}${x.admNote ? `<div class="dot-req-meta">Ufficio: ${esc(x.admNote)}</div>` : ''}</td>
+                    <td data-label="Categoria">${esc(x.category)}<div class="dot-req-meta">${esc(x.pay)}</div></td>
+                    <td data-label="Importo"><b>${eur(x.amount)}</b></td>
+                    <td data-label="Stato"><span class="badge ${speBadgeCls(x.status)}">${esc(x.status)}</span></td>
+                    <td data-label="Scontrino">${x.hasFile ? '<button type="button" class="attach-btn" data-sa="view">📎 Vedi</button>' : '<span class="spe-nofile">manca</span>'}<button type="button" class="attach-btn" data-sa="att">${x.hasFile ? 'Cambia' : '+ Allega'}</button></td>
+                    <td data-label="Azioni"><div class="row-actions">
+                        ${x.status !== 'Verificata' ? '<button type="button" class="btn btn-small btn-success" data-sa="ok">Verifica</button>' : ''}
+                        ${x.status !== 'Respinta' ? '<button type="button" class="btn btn-small btn-danger" data-sa="no">Respingi</button>' : ''}
+                        <button type="button" class="btn btn-small btn-tool" data-sa="edit">Modifica</button>
+                        <button type="button" class="btn btn-small btn-del" data-sa="del">Elimina</button></div></td>
+                </tr>`).join('') : '<tr><td colspan="8" class="empty">Nessuna spesa nel periodo.</td></tr>';
+            $('spePager').innerHTML = pages > 1 ? '<div class="pager">' + Array.from({ length: pages }, (_, i) => `<button type="button" class="pg ${i + 1 === spePage ? 'on' : ''}" data-spg="${i + 1}">${i + 1}</button>`).join('') + '</div>' : '';
+            const grp = (id, arr) => { $(id).innerHTML = arr.length ? arr.map(g => `<tr><td data-label="Voce"><strong>${esc(g.n)}</strong></td><td data-label="Spese">${g.c}</td><td data-label="Totale"><b>${eur(g.eur)}</b></td></tr>`).join('') + `<tr class="dot-tot"><td><strong>TOTALE</strong></td><td>${S.n}</td><td><b>${eur(S.tot)}</b></td></tr>` : '<tr><td colspan="3" class="empty">Nessuna spesa.</td></tr>'; };
+            grp('speByWho', S.byWho); grp('speByCat', S.byCat); grp('speByPay', S.byPay);
+            $('speMonthsBox').hidden = !!P.m;
+            const maxM = Math.max(1, ...S.months.map(o => o.eur));
+            $('speMonths').innerHTML = S.months.map(o => `<div class="dot-mon"><span>${o.m.slice(0, 3)}</span><div class="dot-bar"><i style="width:${(o.eur / maxM * 100).toFixed(1)}%"></i></div><b>${eur(o.eur)}</b><em>${o.c} spese</em></div>`).join('');
+            // autorizzazioni
+            $('spePerm').innerHTML = spe.employees.map(e => `
+                <label class="spe-sw ${e.active ? '' : 'off'}"><input type="checkbox" data-spperm="${esc(e.name)}" ${e.spese ? 'checked' : ''}><i></i><span>${esc(e.name)}${e.active ? '' : ' <em>(non attivo)</em>'}</span></label>`).join('');
+        }
+        ['speYear', 'speMonth', 'speWho', 'speCatF', 'speStF'].forEach(id => $(id).addEventListener('change', () => { spePage = 1; renderSpeAdm(); }));
+        $('spePager').addEventListener('click', e => { const b = e.target.closest('[data-spg]'); if (b) { spePage = +b.dataset.spg; renderSpeAdm(); } });
+        $('speReload').addEventListener('click', () => loadSpeAdm(false));
+        async function speCall(params, okMsg) {
+            try {
+                const d = await jsonp(Object.assign({ password: adminPassword }, params), 30000);
+                if (d && d.ok) { if (okMsg) toast(okMsg); await loadSpeAdm(true); return true; }
+                toast((d && d.error) || 'Operazione non riuscita.'); return false;
+            } catch (err) { toast('Operazione non riuscita: controlla la connessione.'); return false; }
+        }
+        // permessi
+        $('spePerm').addEventListener('change', async e => {
+            const c = e.target.closest('[data-spperm]'); if (!c) return;
+            c.disabled = true;
+            const ok = await speCall({ action: 'spespermit', emp: c.dataset.spperm, on: c.checked ? '1' : '0' }, c.checked ? c.dataset.spperm + ' ora può inserire le spese.' : 'Autorizzazione tolta a ' + c.dataset.spperm + '.');
+            if (!ok) c.checked = !c.checked;
+            c.disabled = false;
+        });
+        document.querySelectorAll('[data-spp]').forEach(b => b.addEventListener('click', async () => {
+            const on = b.dataset.spp === 'all1';
+            const ok = await showModal({ title: on ? 'Autorizzare tutti?' : 'Togliere a tutti?', body: on ? '<p>Tutti i dipendenti attivi potranno inserire le spese del negozio.</p>' : '<p>Nessun dipendente potrà più inserire spese (le spese già inserite restano).</p>', okText: on ? 'Autorizza tutti' : 'Togli a tutti', okClass: on ? 'btn-success' : 'btn-danger' });
+            if (ok) speCall({ action: 'spespermit', emp: 'ALL', on: on ? '1' : '0' }, on ? 'Tutti i dipendenti attivi sono autorizzati.' : 'Autorizzazioni tolte.');
+        }));
+        // file: le foto vengono rimpicciolite
+        function speShrink(f) {
+            return new Promise((res, rej) => {
+                const url = URL.createObjectURL(f), im = new Image();
+                im.onload = () => { const k = Math.min(1, 1800 / Math.max(im.naturalWidth, im.naturalHeight)); const cv = document.createElement('canvas'); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
+                    const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url); res(cv.toDataURL('image/jpeg', 0.85).split(',')[1]); };
+                im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('immagine non leggibile')); };
+                im.src = url;
+            });
+        }
+        function speB64(f) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(new Error('lettura')); r.readAsDataURL(f); }); }
+        function speCheckFile(f) {
+            const isImg = /^image\//.test(f.type), isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+            if (!isImg && !isPdf) return 'Lo scontrino deve essere una foto o un PDF.';
+            if (isPdf && f.size > 5 * 1024 * 1024) return 'Il PDF è troppo grande: massimo 5 MB.';
+            return '';
+        }
+        async function speFileFields(f) { if (!f) return {}; const isImg = /^image\//.test(f.type); return { mime: isImg ? 'image/jpeg' : 'application/pdf', data: isImg ? await speShrink(f) : await speB64(f) }; }
+        async function speVerifyList(test) { return schVerify(async () => { const d = await jsonp({ action: 'spesadm', password: adminPassword }, 15000); if (d && d.ok && test(d.items || [])) { spe = d; return true; } return false; }); }
+        function speForm(x) {
+            x = x || { date: isoOf(new Date()), amount: '', supplier: '', category: '', pay: 'Carta aziendale', note: '' };
+            const pays = (spe.pays && spe.pays.length ? spe.pays : ['Carta aziendale', 'Contanti', 'Bonifico', 'Altro']);
+            return `<div class="dp-row"><div><label for="sfAmount">Importo (€)</label><input type="number" id="sfAmount" step="0.01" min="0.01" inputmode="decimal" value="${x.amount}"></div>
+                <div><label for="sfDate">Data della spesa</label><input type="date" id="sfDate" value="${esc(x.date)}"></div></div>
+                <div class="dp-row"><div><label for="sfSup">Dove (fornitore / negozio)</label><input type="text" id="sfSup" maxlength="80" value="${esc(x.supplier)}" placeholder="es. Metro"></div>
+                <div><label for="sfCat">Categoria</label><input type="text" id="sfCat" maxlength="40" list="sfCats" value="${esc(x.category)}" placeholder="es. Pulizia"><datalist id="sfCats">${(spe.cats || []).map(c => `<option value="${esc(c)}">`).join('')}</datalist></div></div>
+                <label for="sfPay">Pagato con</label><select id="sfPay">${pays.map(p => `<option ${p === x.pay ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+                <label for="sfNote">Cosa è stato comprato / note</label><textarea id="sfNote" rows="2" maxlength="400">${esc(x.note)}</textarea>`;
+        }
+        const speCollect = () => ({ amount: $('sfAmount').value, date: $('sfDate').value, supplier: $('sfSup').value.trim(), category: $('sfCat').value.trim(), pay: $('sfPay').value, note: $('sfNote').value.trim(), file: $('sfFile') ? $('sfFile').files[0] : null });
+        const speValidate = d => !(Number(d.amount) > 0) ? 'Scrivi l\'importo.' : !/^\d{4}-\d{2}-\d{2}$/.test(d.date) ? 'Scegli la data.' : d.date > isoOf(new Date()) ? 'La data non può essere nel futuro.' : (!d.supplier && !d.note) ? 'Scrivi dove è stato comprato o una nota.' : (d.file && speCheckFile(d.file)) || '';
+        $('speAdd').addEventListener('click', async () => {
+            const v = await showModal({ title: 'Nuova spesa negozio', okText: 'Salva spesa', okClass: 'btn-success',
+                body: speForm(null) + '<label for="sfFile">Scontrino o fattura (foto o PDF)</label><input type="file" id="sfFile" accept="image/*,application/pdf">',
+                collect: speCollect, validate: speValidate });
+            if (!v) return;
+            toast('Salvo la spesa…', 30000);
+            const id = String(Date.now());
+            try {
+                const ff = await speFileFields(v.file); delete v.file;
+                await schPost(Object.assign({ op: 'speseadd', password: adminPassword, id, tok: id }, v, ff), 90000);
+                const ok = await speVerifyList(items => items.some(x => x.id === id));
+                toast(ok ? 'Spesa salvata.' : 'Salvataggio non confermato: premi Aggiorna.', 5000);
+                if (ok) renderSpeAdm();
+            } catch (e) { toast('Spesa non salvata.'); }
+        });
+        const speAttInput = document.createElement('input'); speAttInput.type = 'file'; speAttInput.accept = 'image/*,application/pdf'; speAttInput.hidden = true; document.body.appendChild(speAttInput);
+        speAttInput.addEventListener('change', async () => {
+            const f = speAttInput.files[0], id = speAttInput.dataset.id; speAttInput.value = '';
+            if (!f || !id) return;
+            const er = speCheckFile(f); if (er) { toast(er, 5000); return; }
+            toast('Carico lo scontrino…', 30000);
+            const tok = String(Date.now());
+            try {
+                await schPost(Object.assign({ op: 'speseatt', password: adminPassword, id, tok }, await speFileFields(f)), 90000);
+                const ok = await speVerifyList(items => items.some(x => x.id === id && x.tok === tok));
+                toast(ok ? 'Scontrino allegato.' : 'Caricamento non confermato: riprova.', 5000);
+                if (ok) renderSpeAdm();
+            } catch (e) { toast('Caricamento non riuscito.'); }
+        });
+        async function speView(x) {
+            toast('Carico lo scontrino…', 4000);
+            try {
+                const d = await jsonp({ action: 'spesfile', id: x.id, password: adminPassword }, 40000);
+                if (!d || !d.ok) { toast('Scontrino non disponibile.'); return; }
+                const url = URL.createObjectURL(b64Blob(d.data, d.mime)), isImg = /^image\//.test(d.mime);
+                $('modal').classList.add('wide');
+                await showModal({ title: 'Scontrino – ' + speWhoLabel(x.by) + ' – ' + eur(x.amount),
+                    body: (isImg ? `<img class="att-img" src="${url}" alt="Scontrino">` : '<p>Il file è un PDF.</p>') +
+                        `<p style="margin-top:12px"><a class="btn btn-small btn-tool" style="text-decoration:none;display:inline-block" href="${url}" target="_blank" rel="noopener">Apri in una nuova scheda</a> ` +
+                        `<a class="btn btn-small btn-del" style="text-decoration:none;display:inline-block" href="${url}" download="${esc(d.name || 'scontrino')}">Scarica</a></p>`, okText: 'Chiudi' });
+                $('modal').classList.remove('wide');
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
+            } catch (err) { toast('Impossibile caricare lo scontrino.'); }
+        }
+        $('speBody').addEventListener('click', async e => {
+            const b = e.target.closest('[data-sa]'); if (!b) return;
+            const x = spe.items.find(i => i.id === b.closest('tr').dataset.id); if (!x) return;
+            const a = b.dataset.sa;
+            if (a === 'view') return speView(x);
+            if (a === 'att') { speAttInput.dataset.id = x.id; speAttInput.click(); return; }
+            if (a === 'ok' || a === 'no') {
+                const st = a === 'ok' ? 'Verificata' : 'Respinta';
+                const v = await showModal({ title: (a === 'ok' ? 'Verifica' : 'Respingi') + ' – ' + eur(x.amount), okText: a === 'ok' ? 'Verificata' : 'Respingi', okClass: a === 'ok' ? 'btn-success' : 'btn-danger',
+                    body: `<p>${esc(speWhoLabel(x.by))} · ${speDmy(x.date)} · <b>${esc(x.supplier || x.note)}</b>${x.hasFile ? '' : '<br><b style="color:#c62828">Attenzione: senza scontrino</b>'}</p><label for="saNote">Nota ${a === 'ok' ? '' : 'per il dipendente'} <span class="muted">(facoltativa)</span></label><input type="text" id="saNote" maxlength="250" value="${esc(x.admNote)}" placeholder="${a === 'ok' ? '' : 'es. manca la fattura intestata'}">`,
+                    collect: () => ({ note: $('saNote').value.trim() }) });
+                if (v) speCall({ action: 'spesset', id: x.id, status: st, note: v.note }, 'Spesa ' + st.toLowerCase() + '.');
+                return;
+            }
+            if (a === 'edit') {
+                const v = await showModal({ title: 'Modifica spesa – ' + speWhoLabel(x.by), okText: 'Salva', okClass: 'btn-success', body: speForm(x), collect: speCollect, validate: speValidate });
+                if (v) { delete v.file; speCall(Object.assign({ action: 'spesedit', id: x.id }, v), 'Spesa aggiornata.'); }
+                return;
+            }
+            if (a === 'del') {
+                const ok = await showModal({ title: 'Eliminare la spesa?', body: `<p>${esc(speWhoLabel(x.by))} – <b>${eur(x.amount)}</b> del ${speDmy(x.date)}. Anche lo scontrino viene spostato nel cestino di Drive.</p>`, okText: 'Elimina', okClass: 'btn-danger' });
+                if (ok) speCall({ action: 'spesdel', id: x.id }, 'Spesa eliminata.');
+            }
+        });
+        // esportazioni
+        $('speXlsx').addEventListener('click', () => {
+            if (!speLoaded) return;
+            const P = speP(), S = speStats(P), lab = spePLabel(P);
+            const g = arr => arr.map(x => [x.n, x.c, x.eur]).concat([['TOTALE', S.n, S.tot]]);
+            const sheets = [
+                { name: 'Spese', header: ['Data', 'Chi', 'Dove', 'Categoria', 'Pagato con', 'Importo (€)', 'Stato', 'Scontrino', 'Note', 'Note ufficio', 'Inserita il'], widths: [12, 24, 24, 18, 16, 12, 14, 10, 40, 30, 18],
+                  rows: S.list.map(x => [speDmy(x.date), speWhoLabel(x.by), x.supplier, x.category, x.pay, x.amount, x.status, x.hasFile ? 'SI' : 'NO', x.note, x.admNote, x.at]).concat([['TOTALE (escluse respinte)', '', '', '', '', S.tot, '', '', '', '', '']]) },
+                { name: 'Per persona', header: ['Chi', 'Spese', 'Totale (€)'], widths: [30, 10, 14], rows: g(S.byWho) },
+                { name: 'Per categoria', header: ['Categoria', 'Spese', 'Totale (€)'], widths: [30, 10, 14], rows: g(S.byCat) },
+                { name: 'Per pagamento', header: ['Pagato con', 'Spese', 'Totale (€)'], widths: [30, 10, 14], rows: g(S.byPay) }
+            ];
+            if (!P.m) sheets.push({ name: 'Mese per mese', header: ['Mese', 'Spese', 'Totale (€)'], widths: [18, 10, 14], rows: S.months.map(o => [o.m + ' ' + P.y, o.c, o.eur]) });
+            saveBlobAdmin(buildXlsxMulti(sheets), 'spese_negozio_' + lab.replace(/[^A-Za-z0-9]+/g, '_') + '.xlsx');
+        });
+        $('spePdf').addEventListener('click', () => { if (speLoaded) saveBlobAdmin(makeSpesePdf(), 'spese_negozio_' + spePLabel().replace(/[^A-Za-z0-9]+/g, '_') + '.pdf'); });
+        function makeSpesePdf() {
+            const P = speP(), S = speStats(P);
+            const doc = pdfDoc('HR Orion - Spese negozio');
+            doc.line('Periodo: ' + spePLabel(P) + '  -  nel totale contano le spese verificate e da verificare (escluse le respinte)');
+            doc.kpis([[eur(S.tot), 'Totale speso'], [String(S.n), 'Spese'], [String(S.wait), 'Da verificare'], [String(S.nofile), 'Senza scontrino']]);
+            const g = (t, arr, h) => { doc.title(t); doc.table([{ t: h, w: 40 }, { t: 'Spese', w: 10, a: 'r' }, { t: 'Totale', w: 14, a: 'r' }], (arr.length ? arr.map(x => ({ cells: [x.n, String(x.c), eur(x.eur)] })) : [{ cells: ['Nessuna spesa', '', ''] }]).concat([{ cells: ['TOTALE', String(S.n), eur(S.tot)], bold: true, fill: '#dbe4f5' }])); };
+            g('Per persona', S.byWho, 'Chi'); g('Per categoria', S.byCat, 'Categoria'); g('Per pagamento', S.byPay, 'Pagato con');
+            if (!P.m) { doc.title('Mese per mese - ' + P.y); doc.table([{ t: 'Mese', w: 30 }, { t: 'Spese', w: 10, a: 'r' }, { t: 'Totale', w: 14, a: 'r' }], S.months.map(o => ({ cells: [o.m, String(o.c), eur(o.eur)] })).concat([{ cells: ['TOTALE', String(S.months.reduce((a, o) => a + o.c, 0)), eur(S.months.reduce((a, o) => a + o.eur, 0))], bold: true, fill: '#dbe4f5' }])); }
+            doc.title('Elenco spese (' + S.list.length + ')');
+            doc.table([{ t: 'Data', w: 10 }, { t: 'Chi', w: 18 }, { t: 'Dove', w: 16 }, { t: 'Categoria', w: 13 }, { t: 'Pagato', w: 12 }, { t: 'Importo', w: 10, a: 'r' }, { t: 'Stato', w: 11 }, { t: 'Scontr.', w: 7 }, { t: 'Note', w: 26 }],
+                S.list.map(x => ({ cells: [speDmy(x.date), speWhoLabel(x.by), x.supplier || '-', x.category, x.pay, eur(x.amount), x.status, x.hasFile ? 'si' : 'NO', [x.note, x.admNote].filter(Boolean).join(' / ') || '-'], fill: x.status === 'Respinta' ? '#fde2e2' : '' })));
+            return doc.build();
+        }
+        /* motore PDF semplice (A4 orizzontale, testo vero) */
+        function pdfDoc(head) {
+            const PW = 842, PH = 595, M = 30;
+            const mc = document.createElement('canvas').getContext('2d');
+            const tw = (s, sz, b) => { mc.font = (b ? 'bold ' : '') + sz + 'px Arial, Helvetica, sans-serif'; return mc.measureText(s).width; };
+            const clean = s => String(s == null ? '' : s).replace(/[–—]/g, '-').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/×/g, 'x').replace(/€/g, '\x80').replace(/[^\x20-\xff]/g, '?');
+            const wrap = (s, w, sz, b) => { s = clean(s); const out = []; let line = ''; s.split(/\s+/).forEach(word => { const t = line ? line + ' ' + word : word; if (tw(t, sz, b) <= w || !line) line = t; else { out.push(line); line = word; } }); if (line) out.push(line); return out.length ? out : ['']; };
+            const pages = []; let ops, y;
+            const newPage = () => { ops = []; pages.push(ops); y = M; };
+            const esc2 = s => clean(s).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+            const rgb = h => [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3)).join(' ');
+            const rect = (x, yy, w, h, fill) => ops.push(rgb(fill) + ' rg ' + x.toFixed(1) + ' ' + (PH - yy - h).toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(1) + ' re f');
+            const text = (s, x, yy, sz, b, col, align, w) => { s = clean(s); let xx = x; if (align === 'r') xx = x + w - tw(s, sz, b); else if (align === 'c') xx = x + (w - tw(s, sz, b)) / 2; ops.push('BT /' + (b ? 'F2' : 'F1') + ' ' + sz + ' Tf ' + rgb(col || '#111111') + ' rg ' + xx.toFixed(1) + ' ' + (PH - yy - sz * 0.82).toFixed(1) + ' Td (' + esc2(s) + ') Tj ET'); };
+            const ensure = h => { if (y + h > PH - M - 14) newPage(); };
+            newPage();
+            rect(0, 0, PW, 54, '#002b66'); rect(0, 54, PW, 3, '#ff6600');
+            text(head, M, 14, 20, true, '#ffffff'); text(nowLabel().replace('Stampato il', 'Generato il'), M, 38, 9, false, '#dbe4f5');
+            y = 70;
+            return {
+                line(t) { ensure(16); text(t, M, y, 9.5, false, '#333333'); y += 20; },
+                title(t) { ensure(40); text(t, M, y, 12, true, '#002b66'); y += 18; },
+                kpis(k) { ensure(60); const kw = (PW - 2 * M - (k.length - 1) * 10) / k.length; k.forEach((it, i) => { const x = M + i * (kw + 10); rect(x, y, kw, 44, '#eef2fa'); text(it[0], x, y + 6, 18, true, '#ff6600', 'c', kw); text(it[1], x, y + 30, 9, true, '#002b66', 'c', kw); }); y += 58; },
+                table(cols, rows) {
+                    const sz = 9, lh = 11.5, total = cols.reduce((a, c) => a + c.w, 0), sc = (PW - 2 * M) / total, cw = cols.map(c => c.w * sc);
+                    const header = () => { ensure(24); rect(M, y, PW - 2 * M, 18, '#002b66'); let x = M; cols.forEach((c, i) => { text(c.t, x + 4, y + 4.5, sz, true, '#ffffff', c.a, cw[i] - 8); x += cw[i]; }); y += 18; };
+                    header();
+                    rows.forEach((r, ri) => {
+                        const cells = r.cells.map((v, i) => wrap(v, cw[i] - 8, sz, r.bold).slice(0, 4));
+                        const h = Math.max.apply(null, cells.map(c => c.length)) * lh + 6;
+                        if (y + h > PH - M - 14) { newPage(); header(); }
+                        if (r.fill) rect(M, y, PW - 2 * M, h, r.fill); else if (ri % 2) rect(M, y, PW - 2 * M, h, '#f3f5f9');
+                        let x = M; cells.forEach((lines, i) => { lines.forEach((ln, k) => text(ln, x + 4, y + 3 + k * lh, sz, r.bold, '#111111', cols[i].a, cw[i] - 8)); x += cw[i]; });
+                        y += h;
+                    });
+                    y += 8;
+                },
+                build() {
+                    pages.forEach((p, i) => { ops = p; text('Pagina ' + (i + 1) + ' di ' + pages.length, PW - M - 100, PH - 22, 8, false, '#666666', 'r', 100); text('HR Orion', M, PH - 22, 8, false, '#666666'); });
+                    const enc = s => { const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255; return u; };
+                    const parts = [], offs = []; let len = 0;
+                    const add = s => { const u = enc(s); parts.push(u); len += u.length; };
+                    const obj = (n, body) => { offs[n] = len; add(n + ' 0 obj\n' + body + '\nendobj\n'); };
+                    const np = pages.length, first = 5;
+                    add('%PDF-1.4\n');
+                    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+                    obj(2, '<< /Type /Pages /Kids [' + pages.map((_, i) => (first + i * 2) + ' 0 R').join(' ') + '] /Count ' + np + ' >>');
+                    obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+                    obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+                    pages.forEach((p, i) => { const pn = first + i * 2, cn = pn + 1, stream = p.join('\n'); obj(pn, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + cn + ' 0 R >>'); obj(cn, '<< /Length ' + stream.length + ' >>\nstream\n' + stream + '\nendstream'); });
+                    const n = first + np * 2, xr = len;
+                    let t = 'xref\n0 ' + n + '\n0000000000 65535 f \n';
+                    for (let i = 1; i < n; i++) t += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+                    add(t + 'trailer\n<< /Size ' + n + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF');
+                    return new Blob(parts, { type: 'application/pdf' });
+                }
+            };
+        }
+
         /* sottocartelle della scheda Dipendenti */
         function showEmpSub(k) {
             try { localStorage.setItem('hr_empsub', k); } catch (e) {}
             document.querySelectorAll('#empSwitch [data-esub]').forEach(b => b.classList.toggle('active', b.dataset.esub === k));
             document.querySelectorAll('#tab-employees [data-esec]').forEach(s => { s.hidden = s.dataset.esec !== k; });
             if (k === 'dot') loadDot(dotLoaded);
+            if (k === 'spese') loadSpeAdm(speLoaded);
         }
         $('empSwitch').addEventListener('click', e => { const b = e.target.closest('[data-esub]'); if (b) showEmpSub(b.dataset.esub); });
 
@@ -4327,7 +4690,7 @@
             auth: () => adminPassword ? { password: adminPassword, user: adminUser } : null,
             list: 'avvisiadm', sub: 'pushsubadm', unsub: 'pushunsubadm',
             btn: document.getElementById('hrnBell'), inst: document.getElementById('hrnInstall'),
-            onNew: items => { loadAll(true); if (dotLoaded || items.some(x => x.type === 'dot')) loadDot(true); }
+            onNew: items => { loadAll(true); if (dotLoaded || items.some(x => x.type === 'dot')) loadDot(true); if (speLoaded || items.some(x => x.type === 'spese')) loadSpeAdm(true); }
         });
     </script>
 
