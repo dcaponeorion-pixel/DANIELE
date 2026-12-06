@@ -288,9 +288,20 @@
         .dot-item .req-top { font-size: 1rem; }
         .badge-done { background: #0047bb; }
         .util-tile[hidden] { display: none !important; }
-        .util-nav:has(#speseTile:not([hidden])) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-        @media (max-width: 760px) { .util-nav:has(#speseTile:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-        @media (max-width: 600px) { .util-nav:has(#speseTile:not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .util-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        .util-nav:has(#speseTile:not([hidden])) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        .util-tile { position: relative; }
+        .ut-new { position: absolute; top: 6px; right: 8px; background: #dc3545; color: #fff; border-radius: 999px; font-size: .75rem; padding: 1px 7px; }
+        .bp-year { margin: 4px 0 8px; color: var(--unieuro-orange); font-weight: 900; text-transform: uppercase; letter-spacing: .4px; }
+        .bp-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border: 2px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; background: #fff; }
+        .bp-item.new { border-color: var(--unieuro-orange); background: #fff7f0; }
+        .bp-item b { font-size: 1.05rem; color: var(--unieuro-blue-dark); }
+        .bp-item .req-meta { margin-top: 2px; }
+        .bp-act { display: flex; gap: 8px; flex-wrap: wrap; }
+        .bp-act .btn { width: auto; }
+        body.dark .bp-item { background: #1d2738; } body.dark .bp-item.new { background: #3a2410; }
+        @media (max-width: 900px) { .util-nav, .util-nav:has(#speseTile:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 600px) { .util-nav, .util-nav:has(#speseTile:not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         .spe-file { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .spe-pick { width: auto; margin: 0; cursor: pointer; }
         .spe-fname { font-weight: 700; color: #5b6573; min-width: 0; overflow-wrap: anywhere; }
@@ -609,6 +620,7 @@
                     <button type="button" class="util-tile" data-util="proc"><span class="ut-ico">📄</span>Procedure</button>
                     <button type="button" class="util-tile" data-util="rub"><span class="ut-ico">📇</span>Rubrica</button>
                     <button type="button" class="util-tile" data-util="dot"><span class="ut-ico">👕</span>Dotazioni personali</button>
+                    <button type="button" class="util-tile" data-util="bp"><span class="ut-ico">💶</span>Buste paga<b class="ut-new" id="bpNew" hidden></b></button>
                     <button type="button" class="util-tile" data-util="spese" id="speseTile" hidden><span class="ut-ico">🧾</span>Spese negozio</button>
                 </div>
                 <section class="util-sec" data-usec="sconti">
@@ -685,6 +697,14 @@
                     </form>
                     <h3 class="sub-h">Le mie dotazioni</h3>
                     <div id="dotMine"><div class="empty">Nessuna richiesta.</div></div>
+                </section>
+                <section class="util-sec" id="bpCard" data-usec="bp">
+                    <div class="msg-head">
+                        <h3 class="util-title" style="margin:0">Le mie buste paga</h3>
+                        <button type="button" class="btn btn-small btn-tool" id="bpRefresh">Aggiorna</button>
+                    </div>
+                    <p class="type-hint" style="margin-bottom:14px">Qui trovi solo le <b>tue</b> buste paga, caricate dall'ufficio. Quando ne arriva una nuova ricevi un avviso.</p>
+                    <div id="bpList"><div class="empty">Carico…</div></div>
                 </section>
                 <section class="util-sec" id="speseCard" data-usec="spese">
                     <div class="msg-head">
@@ -781,7 +801,7 @@
     </div>
 
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwS9Mne9jQ4L6nHQTGIgdKKkj238LabG5POX_vKA1Vox0Iql4fXyF_4CS7y1YO71EQ/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJu0rAu0CtY8BGygxwGrjGc4ZCMektNc0eqUchEoamr2OQWCy3pM3On8hiGI0ZhCjj/exec";
 
         // Chiamata verso Google Script: prima via JSONP (tag script), se non va via fetch (piano B)
         function jsonpOnce(params, timeoutMs) {
@@ -953,13 +973,13 @@
             loadProcs(false);
             loadContacts(false);
             loadSwaps(false);
-            loadMyShift();
+            loadMyShift(); loadBp(false);
             if (window.HRN) HRN.start();
         }
 
         function logout(message) {
             if (window.HRN) HRN.leave();
-            session = null; myReqs = []; schWeeks = []; schCurrent = ''; schDataUrl = ''; msgs = []; procs = []; renderProcs(); contacts = []; renderContacts(); dotProds = []; dotMine = []; renderDot(); speItems = []; renderSpese(); canSpese = false; $('speseTile').hidden = true; mySwaps = []; myWeeks = []; renderMyShift(); $('swapBadge').hidden = true;
+            session = null; myReqs = []; schWeeks = []; schCurrent = ''; schDataUrl = ''; msgs = []; procs = []; renderProcs(); contacts = []; renderContacts(); dotProds = []; dotMine = []; renderDot(); speItems = []; renderSpese(); bpItems = []; renderBp(); canSpese = false; $('speseTile').hidden = true; mySwaps = []; myWeeks = []; renderMyShift(); $('swapBadge').hidden = true;
             document.body.classList.remove('logged'); $('msgBanner').hidden = true; renderMsgs();
             lsSet('hr_cred', null); ssSet('hr_cred_s', null);
             $('appView').style.display = 'none';
@@ -1336,9 +1356,60 @@
             if (k === 'proc') loadProcs(false);
             if (k === 'rub') loadContacts(false);
             if (k === 'dot') loadDot(false);
+            if (k === 'bp') loadBp(false);
             if (k === 'spese') { if (!$('speDate').value) $('speDate').value = isoOf(new Date()); loadSpese(false); }
         }
         $('utilNav').addEventListener('click', e => { const b = e.target.closest('[data-util]'); if (b) showUtil(b.dataset.util, true); });
+
+        /* ---------- Buste paga (solo le proprie) ---------- */
+        let bpItems = [];
+        const BP_MESI = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
+        function bpLab(m) { return /^\d{4}-\d{2}$/.test(m) ? BP_MESI[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4) : m; }
+        function renderBp() {
+            const nNew = bpItems.filter(x => !x.seen).length;
+            $('bpNew').textContent = nNew ? String(nNew) : ''; $('bpNew').hidden = !nNew;
+            if (!bpItems.length) { $('bpList').innerHTML = '<div class="empty">Non ci sono ancora buste paga.</div>'; return; }
+            let h = '', year = '';
+            bpItems.forEach(x => {
+                const y = x.month.slice(0, 4);
+                if (y !== year) { year = y; h += '<div class="bp-year">' + esc(y) + '</div>'; }
+                h += `<div class="bp-item ${x.seen ? '' : 'new'}" data-id="${esc(x.id)}">
+                    <div><b>${esc(bpLab(x.month))}</b> · ${esc(x.kind)}${x.seen ? '' : ' <span class="badge badge-pending">Nuova</span>'}
+                        <div class="req-meta">Caricata il ${esc(x.at)}</div></div>
+                    <div class="bp-act"><button type="button" class="btn btn-tool" data-bp="open">📄 Apri</button><button type="button" class="btn btn-del" data-bp="dl">⬇ Scarica</button></div>
+                </div>`;
+            });
+            $('bpList').innerHTML = h;
+        }
+        async function loadBp(manual) {
+            if (!session) return;
+            try {
+                const d = await jsonp({ action: 'bpmie', name: session.name, pin: session.pin }, 20000);
+                if (d && d.ok) { bpItems = d.items || []; renderBp(); }
+                else if (manual) toast((d && d.error) || 'Impossibile caricare le buste paga.');
+            } catch (err) { if (manual) toast('Impossibile caricare le buste paga. Riprova.'); }
+        }
+        $('bpRefresh').addEventListener('click', () => loadBp(true));
+        $('bpList').addEventListener('click', async e => {
+            const b = e.target.closest('[data-bp]'); if (!b) return;
+            const x = bpItems.find(i => i.id === b.closest('.bp-item').dataset.id); if (!x) return;
+            b.disabled = true; const old = b.textContent; b.textContent = '…';
+            try {
+                const d = await jsonp({ action: 'bpget', id: x.id, name: session.name, pin: session.pin }, 60000);
+                if (!d || !d.ok) { toast((d && d.error) || 'Busta paga non disponibile.'); }
+                else {
+                    const bin = atob(d.data), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+                    const blob = new Blob([u], { type: 'application/pdf' }), url = URL.createObjectURL(blob);
+                    const fname = (x.kind + ' ' + bpLab(x.month)).replace(/\s+/g, '_') + '.pdf';
+                    const a = document.createElement('a'); a.href = url; a.rel = 'noopener';
+                    if (b.dataset.bp === 'dl') a.download = fname; else a.target = '_blank';
+                    document.body.appendChild(a); a.click(); a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 120000);
+                    if (!x.seen) { x.seen = 'ora'; renderBp(); }
+                }
+            } catch (err) { toast('Impossibile aprire la busta paga: controlla la connessione.'); }
+            b.disabled = false; b.textContent = old;
+        });
 
         /* ---------- Spese negozio (solo dipendenti autorizzati) ---------- */
         let canSpese = false, speItems = [], speFileSel = null;
@@ -2199,6 +2270,7 @@
                 if (t.has('rubrica')) loadContacts(false);
                 if (t.has('dot')) loadDot(false);
                 if (t.has('spese')) loadSpese(false);
+                if (t.has('bp')) loadBp(false);
             }
         });
         if (session) HRN.start();
