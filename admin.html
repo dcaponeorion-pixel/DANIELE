@@ -660,6 +660,16 @@
         .spe-sw em { font-weight: 600; color: #5b6573; font-style: normal; }
         @media (max-width: 1100px) { .spe-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); } .spe-reports { grid-template-columns: 1fr; } }
         @media (max-width: 700px) { .spe-filters { grid-template-columns: 1fr 1fr; } }
+        #modalBody > label, #modalBody .dp-row label { display: block; font-weight: 800; font-size: .88rem; margin: 10px 0 4px; color: var(--unieuro-blue-dark); }
+        #modalBody > label .muted, #modalBody .dp-row label .muted { font-weight: 600; font-size: .8rem; }
+        #modalBody > input:not([type=checkbox]):not([type=radio]), #modalBody > select, #modalBody > textarea,
+        #modalBody .dp-row input, #modalBody .dp-row select {
+            display: block; width: 100%; padding: 10px 12px; border: 2px solid var(--border); border-radius: 10px; font: inherit; font-weight: 700; background: #fff; color: var(--text); }
+        #modalBody > textarea { resize: vertical; min-height: 64px; }
+        #modalBody > input[type=file] { padding: 8px; border-style: dashed; }
+        #modalBody > label.selall { display: flex; align-items: center; gap: 8px; }
+        #modalBody > input:focus, #modalBody > select:focus, #modalBody > textarea:focus, #modalBody .dp-row input:focus, #modalBody .dp-row select:focus { outline: none; border-color: var(--unieuro-orange); }
+        body.dark #modalBody > label, body.dark #modalBody .dp-row label { color: #cfe0ff; }
         .dp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .dot-hist { display: grid; gap: 6px; max-height: 50vh; overflow: auto; }
         .dot-hist > div { display: grid; grid-template-columns: 90px minmax(0, 1fr) 80px auto; gap: 8px; align-items: center; border-bottom: 1px solid var(--border); padding: 6px 0; font-size: .9rem; }
@@ -744,6 +754,56 @@
     <link rel="manifest" href="manifest-admin.webmanifest">
     <link rel="icon" type="image/png" href="icon-192.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <style>
+        /* ===================== Modalità scura (pannello admin) ===================== */
+        html:has(body.dark) { background: #070d18; }
+        body.dark {
+            --card-bg: #18212f; --bg-light: #223044; --text: #e8edf5; --border: #34445c;
+            --unieuro-blue-dark: #9cc2ff;
+            background: linear-gradient(135deg, #070d18 0%, #0b1a33 55%, #3a1c06 100%); background-attachment: fixed; color: var(--text); color-scheme: dark;
+        }
+        body.dark header { background-color: #070d18; }
+        body.dark .card, body.dark .modal-box, body.dark .hrn-box { background: var(--card-bg); color: var(--text); }
+        body.dark h2, body.dark .card h2, body.dark .hrn-box h3, body.dark .modal-box h3 { color: #ffb27a; }
+        body.dark label, body.dark .hint, body.dark .hint-left, body.dark .muted, body.dark p { color: inherit; }
+        body.dark .hint, body.dark .hint-left, body.dark .muted, body.dark .empty, body.dark .chat-empty, body.dark .dot-req-meta, body.dark .kpi span,
+        body.dark .archive-item .a-meta, body.dark .archive-item .a-note, body.dark .sh-row em, body.dark .rep-info, body.dark .hrn-small { color: #aab7c9 !important; }
+        body.dark input:not(#schTable *), body.dark select:not(#schTable *), body.dark textarea, body.dark .form-group input, body.dark .form-group select, body.dark .form-group textarea,
+        body.dark .filters select, body.dark .filters-grid select, body.dark .filters-grid input, body.dark .chat-compose select, body.dark .chat-compose input[type=file] {
+            background: #0f1724 !important; color: var(--text) !important; border-color: var(--border) !important; }
+        body.dark input::placeholder, body.dark textarea::placeholder { color: #7f8ea3; }
+        body.dark th { background: #223044; color: #dbe6f7; }
+        body.dark tbody tr, body.dark tbody td { background: #18212f; color: var(--text); border-color: var(--border); }
+        body.dark tbody tr:hover td { background: #1f2b3d; }
+        body.dark .tab, body.dark .pg, body.dark .emp-tile { background: #111a28; color: #dbe6f7; border-color: #4a5d79; }
+        body.dark .tab.active, body.dark .emp-tile.active, body.dark .pg.on { background: var(--unieuro-orange); color: #fff; border-color: var(--unieuro-orange); }
+        body.dark .count, body.dark code.pin { background: #223044; color: #dbe6f7; }
+        body.dark .msg.ok { background: #12301c; color: #9fe3b1; } body.dark .msg.err { background: #3a1419; color: #ffb3bc; } body.dark .msg.info { background: #142037; color: #b9d3ff; }
+        body.dark .rf-info, body.dark .bubble, body.dark .dot-size, body.dark .sch-mode label.on, body.dark .swap-item.todo { background: #3a2410; color: var(--text); border-color: #a5521a; }
+        body.dark .overlap, body.dark .abs-chip.t-Ferie, body.dark .abs-chip.t-Permesso { background: #3a3010; color: #ffe9a3; border-color: #8a7020; }
+        body.dark .abs-chip, body.dark .attach-btn, body.dark .tab-chip.off { background: #1d2a40; color: #cfe0ff; border-color: #34445c; }
+        body.dark .abs-chip.t-Malattia, body.dark .cal-day.hol, body.dark tr.spe-rej td, body.dark .shop-result.bad { background: #3a1419; color: #ffccd2; }
+        body.dark .tab-chip.on, body.dark .arch-y.done, body.dark .shop-result.good { background: #12301c; color: #b6ecc4; border-color: #2c6b3e; }
+        body.dark .cal-emp, body.dark .cal-day, body.dark .arch-y, body.dark .dot-req, body.dark .dot-ord, body.dark .spe-sw, body.dark .proc-item, body.dark .archive-item,
+        body.dark .sh-row, body.dark .kpi, body.dark .con-item, body.dark .rub-tile { background: #1d2738; color: var(--text); border-color: var(--border); }
+        body.dark .cal-day.out, body.dark .cal-day.we, body.dark .chat-list, body.dark .acc-box, body.dark .shop-result, body.dark .sch-box, body.dark .sch-grp, body.dark .sch-list { background: #131c2a; color: var(--text); border-color: var(--border); }
+        body.dark .bar, body.dark .dot-bar, body.dark .dot-tot td { background: #223044; }
+        body.dark .spe-sw i::after { background: #e8edf5; }
+        body.dark .spe-sw i { background: #4a5568; }
+        body.dark .spe-sw input:checked + i { background: #1e8e3e; }
+        body.dark li.bad, body.dark .bad { color: #ff8a95 !important; }
+        body.dark [style*="color:#c00000"] { color: #ff8a95 !important; }
+        body.dark .kpi b { color: #ffb27a; }
+        body.dark .acc-box .warn, body.dark #archBox .warn, body.dark .warn { color: #ff8a95; }
+        body.dark a { color: #9cc2ff; }
+        body.dark .a-name, body.dark .archive-item .a-name { color: #cfe0ff; }
+        /* la tabella dell'orario resta chiara: è il "foglio" che si stampa e si pubblica */
+        body.dark .sch-wrap { background: #fff; color: #111; border-radius: 8px; }
+        body.dark #schTable td, body.dark #schTable th { color: #111; }
+        body.dark a.btn, body.dark header a, body.dark .dash-actions a { color: #fff; }
+        .theme-btn { min-width: 44px; }
+    </style>
 </head>
 <body>
 
@@ -755,6 +815,7 @@
         <div class="nav-home-container">
             <div class="dash-actions no-print" id="dashActions" hidden>
                 <span class="who" id="whoAmI"></span>
+                <button type="button" class="btn btn-del theme-btn" id="themeBtn" title="Modalità chiara / scura">🌙</button>
                 <button type="button" class="btn hrn-bell" id="hrnBell">🔔 Attiva avvisi</button>
                 <button type="button" class="btn btn-del" id="hrnInstall" hidden>📲 Installa</button>
                 <button type="button" class="btn" id="reloadBtn">Aggiorna</button>
@@ -1316,7 +1377,7 @@
     <div id="toast" class="toast" hidden></div>
 
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwS9Mne9jQ4L6nHQTGIgdKKkj238LabG5POX_vKA1Vox0Iql4fXyF_4CS7y1YO71EQ/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyS4D0OmQn0pdywob6Ii2PWoZp5nLibNofK9cj7GMEzUesYlZjfBYazhtbnQBmR1Bcm/exec";
 
         // Chiamata verso Google Script: prima via JSONP (tag script), se non va via fetch (piano B)
         function jsonpOnce(params, timeoutMs) {
@@ -1581,6 +1642,20 @@
             }
             btn.disabled = false; btn.textContent = 'Accedi';
         }
+
+        /* ---------- Modalità scura ---------- */
+        const darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        function themeApply() {
+            let pref = null; try { pref = localStorage.getItem('hr_theme_admin'); } catch (e) {}
+            const dark = pref ? pref === 'dark' : !!(darkMq && darkMq.matches);
+            document.body.classList.toggle('dark', dark);
+            $('themeBtn').textContent = dark ? '☀️' : '🌙';
+            $('themeBtn').title = dark ? 'Passa alla modalità chiara' : 'Passa alla modalità scura';
+            const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = dark ? '#070d18' : '#002b66';
+        }
+        $('themeBtn').addEventListener('click', () => { try { localStorage.setItem('hr_theme_admin', document.body.classList.contains('dark') ? 'light' : 'dark'); } catch (e) {} themeApply(); });
+        if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', themeApply);
+        themeApply();
 
         /* ---------- Uscita automatica per inattività ---------- */
         // telefono/tablet: 30 giorni senza usare l'app · computer: 8 ore
@@ -3232,7 +3307,7 @@
             $('accUser').textContent = adminUser;
             $('accBackup').innerHTML = logInfo.lastBackup ? 'Ultimo backup: <b>' + esc(logInfo.lastBackup) + '</b>. Si tengono le ultime 8 copie nella cartella "Backup HR Orion SRL / Backup automatici".' : '<span class="warn">Nessun backup ancora fatto.</span>';
             $('accAuto').innerHTML = !logInfo.autoOn ? '<span class="warn">Non attivi: esegui la funzione <b>installaAutomazioni</b> nello script Google.</span>'
-                : 'Attivi: backup ogni lunedì notte e promemoria via email il lunedì mattina.' + (logInfo.autoMonthly ? ' Riepilogo via email il 1° del mese.' : '<br><span class="warn">Per il riepilogo mensile automatico esegui di nuovo <b>installaAutomazioni</b> nello script Google.</span>');
+                : 'Attivi: backup ogni lunedì notte e promemoria via email il lunedì mattina.' + (logInfo.autoMonthly ? ' Riepilogo via email il 1° del mese.' : '<br><span class="warn">' + (logInfo.autoMonthly === undefined ? 'Il Code.gs su Google è ancora quello vecchio: incolla il nuovo e crea la <b>Nuova versione</b>.' : 'Per il riepilogo mensile automatico esegui una volta <b>installaAutomazioni</b> nello script Google.') + '</span>');
             if (logInfo.filesBackup) $('accBackup').innerHTML += '<br>Copia di scontrini e allegati: <b>' + esc(logInfo.filesBackup) + '</b>.';
             $('repInfo').textContent = logInfo.lastReport ? 'Ultimo riepilogo inviato: ' + logInfo.lastReport : 'Nessun riepilogo ancora inviato.';
             if (!$('repMonth').value) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); $('repMonth').value = d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
@@ -3327,7 +3402,7 @@
             if (archLoading) return; archLoading = true;
             try {
                 const d = await jsonp({ action: 'archinfo', password: adminPassword }, 40000);
-                if (!d || !d.ok) { $('archBox').innerHTML = '<p class="warn">Archivio non disponibile: aggiorna Code.gs.</p>'; return; }
+                if (!d || !d.ok) { $('archBox').innerHTML = '<p class="warn">' + (d && d.error && !/sconosciut|azione/i.test(d.error) ? 'Archivio non disponibile: ' + esc(d.error) : 'Il Code.gs su Google è ancora quello vecchio: incolla il nuovo e crea la <b>Nuova versione</b>.') + '</p>'; return; }
                 const done = d.archives || [], todo = d.pending || [];
                 const L = { 'Richieste': ['richiesta', 'richieste'], 'Cambi turno': ['cambio turno', 'cambi turno'], 'Spese negozio': ['spesa negozio', 'spese negozio'], 'Dotazioni': ['dotazione', 'dotazioni'], 'Registro': ['riga del registro', 'righe del registro'] };
                 const name = (k, n) => (L[k] ? L[k][n === 1 ? 0 : 1] : k);
