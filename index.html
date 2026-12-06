@@ -419,6 +419,46 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" href="icon-192.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <style>
+        /* ===================== Modalità scura ===================== */
+        body.dark {
+            --card-bg: #18212f; --bg-light: #243246; --text: #e8edf5; --border: #34445c;
+            --unieuro-blue-dark: #9cc2ff; --unieuro-blue: #4d8dff;
+            background: linear-gradient(135deg, #070d18 0%, #0b1a33 55%, #3a1c06 100%); background-attachment: fixed; color: var(--text);
+            color-scheme: dark;
+        }
+        html:has(body.dark) { background: #070d18; }
+        body.dark header { background-color: #070d18; }
+        body.dark .card, body.dark .userbar, body.dark .modal-box, body.dark .hrn-box { background: var(--card-bg); color: var(--text); }
+        body.dark .card h2, body.dark h2, body.dark h3, body.dark .util-title, body.dark .sub-h, body.dark .hrn-box h3 { color: #ffb27a; }
+        body.dark .form-group label, body.dark label, body.dark .type-hint, body.dark .hint, body.dark .req-meta, body.dark .hrn-small { color: #c3cddb; }
+        body.dark input, body.dark select, body.dark textarea, body.dark .form-group input, body.dark .form-group select, body.dark .form-group textarea, body.dark input[type=file] {
+            background: #0f1724 !important; color: var(--text) !important; border-color: var(--border) !important; }
+        body.dark input::placeholder, body.dark textarea::placeholder { color: #7f8ea3; }
+        body.dark .tab, body.dark .util-tile, body.dark .pg, body.dark .seg span { background: #111a28; color: #dbe6f7; border-color: #4a5d79; }
+        body.dark .tab.active, body.dark .util-tile.active { background: var(--unieuro-orange); color: #fff; border-color: var(--unieuro-orange); }
+        body.dark .seg input:checked + span { background: var(--unieuro-orange); color: #fff; }
+        body.dark .util-sec { background: #131c2a; border-color: var(--border); }
+        body.dark .util-sec .util-box, body.dark #procCard .proc-item, body.dark .dot-item, body.dark .proc-item, body.dark .con-item, body.dark .rub-tile,
+        body.dark .swap-item, body.dark .req-item, body.dark .ms-chip, body.dark .ms-tab, body.dark .req-card { background: #1d2738; color: var(--text); border-color: var(--border); }
+        body.dark .ms-tab td, body.dark .ms-tab th { border-color: var(--border); color: var(--text); }
+        body.dark .ms-tab tr.today td, body.dark .swap-item.todo { background: #3a2410; }
+        body.dark #myShift { background: #142037; border-color: #4d8dff; }
+        body.dark .bubble { background: #1d2a40; border-color: #2f4466; color: var(--text); }
+        body.dark .bubble.new { background: #3a2410; border-color: var(--unieuro-orange); }
+        body.dark .banner { background: #3a3010; border-color: #ffc107; color: #ffe9a3; }
+        body.dark .msg.ok { background: #12301c; color: #9fe3b1; }
+        body.dark .msg.err { background: #3a1419; color: #ffb3bc; }
+        body.dark .msg.info { background: #142037; color: #b9d3ff; }
+        body.dark .req-reason { background: #3a1419; color: #ffb3bc; }
+        body.dark .ack-btn { background: transparent; color: #8fe0a6; }
+        body.dark .sch-img-box { border-color: #4a5d79; }
+        body.dark .empty, body.dark .chat-empty { color: #9aa8bc; }
+        body.dark .btn-tool { background: #2a62d6; }
+        body.dark a { color: #9cc2ff; }
+        .theme-btn { width: auto; }
+    </style>
 </head>
 <body>
 
@@ -459,6 +499,7 @@
                 <div>Ciao, <b id="userName"></b></div>
                 <div class="userbar-act">
                     <button type="button" class="btn btn-small btn-del" id="hrnInstall" hidden>📲 Installa</button>
+                    <button type="button" class="btn btn-small btn-del theme-btn" id="themeBtn" title="Modalità chiara / scura">🌙</button>
                     <button type="button" class="btn btn-small hrn-bell" id="hrnBell">🔔 Attiva avvisi</button>
                     <button type="button" class="btn btn-small btn-del" id="logoutBtn">Esci</button>
                 </div>
@@ -740,7 +781,7 @@
     </div>
 
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxG8RELGeWqpyC_X8sAX4d992yiDInWlnXAEEFomKZxSiCL9TUGCysWgu69IG-MkqIO/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwS9Mne9jQ4L6nHQTGIgdKKkj238LabG5POX_vKA1Vox0Iql4fXyF_4CS7y1YO71EQ/exec";
 
         // Chiamata verso Google Script: prima via JSONP (tag script), se non va via fetch (piano B)
         function jsonpOnce(params, timeoutMs) {
@@ -877,6 +918,7 @@
                 const d = await jsonp({ action: 'emplogin', name: name, pin: pin }, 20000);
                 if (d && d.ok) {
                     session = { name: d.name, pin: pin };
+                    lsSet('hr_last_act', String(Date.now()));
                     ssSet('hr_cred_s', JSON.stringify(session));
                     lsSet('hr_cred', remember ? JSON.stringify(session) : null);
                     setMsg($('loginMsg'), '', '');
@@ -1531,7 +1573,7 @@
         $('refreshProc').addEventListener('click', () => loadProcs(true));
 
         /* ---------- Orario ---------- */
-        let schWeeks = [], schCurrent = '', schDataUrl = '', schVz = 1, schSizeSet = false;
+        let schWeeks = [], schAllWeeks = [], schCurrent = '', schDataUrl = '', schVz = 1, schSizeSet = false;
         function setSize(big) { $('schBox').classList.toggle('big', big); $('schSize').textContent = big ? 'Vista intera' : 'Vista grande'; }
         function schSeenKey() { return 'hr_sch_seen_' + (session ? session.name : ''); }
         function schGetSeen() { try { return JSON.parse(lsGet(schSeenKey()) || '{}') || {}; } catch (e) { return {}; } }
@@ -1554,7 +1596,12 @@
                     schWeeks = d.weeks || [];
                     schBadge();
                     const sel = $('schWeek');
-                    sel.innerHTML = schWeeks.map(w => '<option value="' + esc(w.week) + '">Settimana dal ' + schLabel(w.week) + '</option>').join('');
+                    const MN = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
+                    const older = d.older || [], groups = {};
+                    older.forEach(w => { const k = w.week.slice(0, 7); (groups[k] = groups[k] || []).push(w); });
+                    schAllWeeks = schWeeks.map(w => w.week).concat(older.map(w => w.week));
+                    sel.innerHTML = '<optgroup label="Ultime settimane">' + schWeeks.map(w => '<option value="' + esc(w.week) + '">Settimana dal ' + schLabel(w.week) + '</option>').join('') + '</optgroup>' +
+                        Object.keys(groups).map(k => '<optgroup label="Cronologia · ' + MN[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4) + '">' + groups[k].map(w => '<option value="' + esc(w.week) + '">Settimana dal ' + schLabel(w.week) + '</option>').join('') + '</optgroup>').join('');
                     if (!schWeeks.length) {
                         $('schTop').hidden = true; $('schBox').hidden = true; $('schHint').hidden = true; schCurrent = '';
                         setMsg($('schMsg'), 'info', 'Nessun orario pubblicato al momento.');
@@ -1563,7 +1610,7 @@
                     // di default: la settimana in corso, altrimenti la più recente
                     const today = new Date(); const iso = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
                     const cur = schWeeks.filter(w => w.week <= iso).sort((a, b) => a.week < b.week ? 1 : -1)[0];
-                    const keep = schWeeks.some(w => w.week === schCurrent) ? schCurrent : (cur || schWeeks[0]).week;
+                    const keep = schAllWeeks.indexOf(schCurrent) >= 0 ? schCurrent : (cur || schWeeks[0]).week;
                     sel.value = keep;
                     $('schTop').hidden = false;
                     setMsg($('schMsg'), '', '');
@@ -1835,8 +1882,48 @@
             btn.textContent = 'Invia Richiesta';
         }
 
+        /* ---------- Modalità scura ---------- */
+        // automatica (segue il telefono) finché non la scegli tu con il pulsante 🌙/☀️
+        const darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        function themeApply() {
+            const pref = lsGet('hr_theme');
+            const dark = pref ? pref === 'dark' : !!(darkMq && darkMq.matches);
+            document.body.classList.toggle('dark', dark);
+            $('themeBtn').textContent = dark ? '☀️' : '🌙';
+            $('themeBtn').title = dark ? 'Passa alla modalità chiara' : 'Passa alla modalità scura';
+            const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = dark ? '#070d18' : '#002b66';
+        }
+        $('themeBtn').addEventListener('click', () => { lsSet('hr_theme', document.body.classList.contains('dark') ? 'light' : 'dark'); themeApply(); });
+        if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', themeApply);
+        themeApply();
+
+        /* ---------- Uscita automatica per inattività ---------- */
+        // telefono/tablet: 30 giorni senza usare l'app · computer: 8 ore
+        const IDLE_MOBILE = 30 * 24 * 3600 * 1000, IDLE_PC = 8 * 3600 * 1000;
+        function isMobileDev() {
+            const ua = navigator.userAgent || '';
+            return /android|iphone|ipad|ipod|mobile/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+                window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+        function idleLimit() { return isMobileDev() ? IDLE_MOBILE : IDLE_PC; }
+        let idleLast = 0;
+        function idleTouch(force) {
+            const now = Date.now();
+            if (!force && now - idleLast < 30000) return;
+            idleLast = now; lsSet('hr_last_act', String(now));
+        }
+        function idleExpired() { const t = Number(lsGet('hr_last_act') || 0); return t > 0 && Date.now() - t > idleLimit(); }
+        ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(ev => document.addEventListener(ev, () => { if (!!session) idleTouch(false); }, { passive: true, capture: true }));
+        function idleCheck() { if (!!session && idleExpired()) logout('Sei uscito automaticamente perché non usavi l\'app da un po\'. Accedi di nuovo.'); }
+        setInterval(idleCheck, 60000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) idleCheck(); });
+
         /* ---------- Avvio ---------- */
         (async function init() {
+            if (savedCred() && idleExpired()) {
+                lsSet('hr_cred', null); ssSet('hr_cred_s', null);
+                setMsg($('loginMsg'), 'info', 'Sei uscito automaticamente perché non usavi l\'app da un po\'. Accedi di nuovo.');
+            }
             const ok = await loadEmployees();
             const saved = savedCred();
             if (ok && saved && saved.name && saved.pin) {
