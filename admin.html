@@ -502,6 +502,7 @@
         #schTable td.sch-tot { font-weight: 900; min-width: 64px; background: #f7f7f7; }
         #schTable td.sch-conf { outline: 3px solid #ff6600; outline-offset: -3px; }
         #schTable td.sch-conf.soft { outline-color: #ffc107; }
+        #schTable td.sch-dup { outline: 3px solid #d00000; outline-offset: -3px; background: repeating-linear-gradient(45deg, rgba(208,0,0,.18) 0 6px, transparent 6px 12px); }
         #schTable .sch-sum td { background: #fff3c4; font-weight: 900; border-top: 2px solid #000; }
         #schTable .sch-sum td.sch-name { background: #ffe58a; }
         #schTable .sch-cov td { font-weight: 900; color: #fff; padding: 6px; }
@@ -609,7 +610,7 @@
         @media (max-width: 768px) { .nav-home-container { align-items: stretch; } .dash-actions { justify-content: center; } }
         .emp-grid > .card { margin: 0; }
         .emp-grid[hidden] { display: none !important; }
-        .emp-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .emp-switch { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
         .emp-tile { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; padding: 10px 12px; border: 2px solid #111; border-radius: 16px; background: #fff; color: var(--unieuro-blue-dark); font: inherit; font-weight: 900; font-size: 1rem; text-transform: uppercase; letter-spacing: .4px; cursor: pointer; }
         .emp-tile span { font-size: 1.4rem; }
         .emp-tile.active { background: var(--unieuro-orange); color: #fff; border-color: #111; box-shadow: 0 4px 12px rgba(255,102,0,.35); }
@@ -670,6 +671,22 @@
         #modalBody > label.selall { display: flex; align-items: center; gap: 8px; }
         #modalBody > input:focus, #modalBody > select:focus, #modalBody > textarea:focus, #modalBody .dp-row input:focus, #modalBody .dp-row select:focus { outline: none; border-color: var(--unieuro-orange); }
         body.dark #modalBody > label, body.dark #modalBody .dp-row label { color: #cfe0ff; }
+        .bp-form { display: grid; grid-template-columns: 200px 200px minmax(0, 1fr); gap: 12px; margin: 8px 0 12px; align-items: end; }
+        .bp-form label { display: block; font-weight: 800; font-size: .85rem; margin-bottom: 4px; }
+        .bp-form input, .bp-form select { width: 100%; padding: 9px 10px; border: 2px solid var(--border); border-radius: 8px; font: inherit; font-weight: 700; }
+        .bp-pick input { border-style: dashed; }
+        .bp-q { display: grid; grid-template-columns: minmax(0, 1fr) 260px 140px auto; gap: 10px; align-items: center; padding: 8px 10px; border: 2px solid var(--border); border-radius: 10px; margin-bottom: 6px; background: #fff; }
+        .bp-q select { padding: 7px 8px; border: 2px solid var(--border); border-radius: 8px; font: inherit; font-weight: 700; }
+        .bp-q.ok { background: #f1f8f3; border-color: #9fd3ae; } .bp-q.err { background: #fff1f1; border-color: #f2a3a3; } .bp-q.run { border-color: var(--unieuro-orange); }
+        .bp-fn { font-weight: 800; overflow-wrap: anywhere; } .bp-fn em { font-style: normal; font-weight: 600; color: #5b6573; font-size: .82rem; }
+        .bp-st { font-weight: 800; font-size: .88rem; }
+        .bp-send-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+        .bp-send-row .btn { width: auto; }
+        .bp-prog { font-weight: 800; color: var(--unieuro-blue-dark); }
+        .bp-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 6px 0 12px; }
+        body.dark .bp-q { background: #1d2738; } body.dark .bp-q.ok { background: #12301c; } body.dark .bp-q.err { background: #3a1419; }
+        @media (max-width: 900px) { .bp-form { grid-template-columns: 1fr 1fr; } .bp-pick { grid-column: 1 / -1; } .bp-q { grid-template-columns: 1fr; } .emp-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 600px) { .bp-filters { grid-template-columns: 1fr; } }
         .dp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .dot-hist { display: grid; gap: 6px; max-height: 50vh; overflow: auto; }
         .dot-hist > div { display: grid; grid-template-columns: 90px minmax(0, 1fr) 80px auto; gap: 8px; align-items: center; border-bottom: 1px solid var(--border); padding: 6px 0; font-size: .9rem; }
@@ -1067,6 +1084,7 @@
                     <button type="button" class="emp-tile active" data-esub="main"><span>👥</span>Dipendenti e comunicazioni</button>
                     <button type="button" class="emp-tile" data-esub="dot"><span>👕</span>Dotazioni personali <b class="tab-badge" id="dotPendBadge" hidden>0</b></button>
                     <button type="button" class="emp-tile" data-esub="spese"><span>🧾</span>Spese negozio <b class="tab-badge" id="speBadge" hidden>0</b></button>
+                    <button type="button" class="emp-tile" data-esub="bp"><span>💶</span>Buste paga</button>
                 </div>
                 <div class="emp-grid" data-esec="main">
                 <!-- MESSAGGI AI DIPENDENTI -->
@@ -1277,6 +1295,44 @@
                     <div class="spe-perm" id="spePerm"></div>
                 </div>
                 </div><!-- /spese -->
+                <!-- ============ BUSTE PAGA ============ -->
+                <div class="emp-grid" data-esec="bp" hidden>
+                <div class="card">
+                    <div class="dot-head">
+                        <h2>Carica buste paga</h2>
+                        <button type="button" class="btn btn-small btn-tool" id="bpReload">Aggiorna</button>
+                    </div>
+                    <p class="hint-left">Scegli il mese e uno o più PDF: per ogni file indica il dipendente (se il nome del file contiene il cognome lo propongo io). Ognuno vede <b>solo le proprie</b> buste paga in Utility → Buste paga e riceve un avviso. Se carichi di nuovo lo stesso mese per la stessa persona, la busta paga viene sostituita.</p>
+                    <div class="bp-form">
+                        <div><label for="bpMonth">Mese</label><input type="month" id="bpMonth"></div>
+                        <div><label for="bpKind">Tipo</label><select id="bpKind"><option>Busta paga</option><option>Tredicesima</option><option>Quattordicesima</option><option>CU</option><option>Altro</option></select></div>
+                        <div class="bp-pick"><label for="bpFiles">PDF (anche più di uno)</label><input type="file" id="bpFiles" accept="application/pdf,.pdf" multiple></div>
+                    </div>
+                    <div id="bpQueue"></div>
+                    <div class="bp-send-row" id="bpSendRow" hidden>
+                        <button type="button" class="btn btn-success" id="bpSend">Carica e avvisa i dipendenti</button>
+                        <button type="button" class="btn btn-del" id="bpClear">Svuota</button>
+                        <span class="bp-prog" id="bpProg"></span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="dot-head">
+                        <h2>Buste paga caricate <span class="count" id="bpCount">0</span></h2>
+                    </div>
+                    <div class="filters-grid bp-filters">
+                        <div><label for="bpYearF">Anno</label><select id="bpYearF"></select></div>
+                        <div><label for="bpMonthF">Mese</label><select id="bpMonthF"></select></div>
+                        <div><label for="bpEmpF">Dipendente</label><select id="bpEmpF"><option value="ALL">Tutti</option></select></div>
+                    </div>
+                    <div class="rf-info" id="bpMissing" hidden></div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>Mese</th><th>Dipendente</th><th>Tipo</th><th>Caricata il</th><th>Vista dal dipendente</th><th>Azioni</th></tr></thead>
+                            <tbody id="bpBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                </div><!-- /buste paga -->
             </section>
             <!-- ============ ANDAMENTO NEGOZIO ============ -->
             <section class="tab-panel" id="tab-shop">
@@ -1377,7 +1433,7 @@
     <div id="toast" class="toast" hidden></div>
 
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyS4D0OmQn0pdywob6Ii2PWoZp5nLibNofK9cj7GMEzUesYlZjfBYazhtbnQBmR1Bcm/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJu0rAu0CtY8BGygxwGrjGc4ZCMektNc0eqUchEoamr2OQWCy3pM3On8hiGI0ZhCjj/exec";
 
         // Chiamata verso Google Script: prima via JSONP (tag script), se non va via fetch (piano B)
         function jsonpOnce(params, timeoutMs) {
@@ -1629,7 +1685,7 @@
                     showTab('requests');
                     if (window.HRN) HRN.start();
                     let sub = 'main'; try { sub = localStorage.getItem('hr_empsub') || 'main'; } catch (e) {}
-                    showEmpSub(sub === 'dot' || sub === 'spese' ? sub : 'main');
+                    showEmpSub(['dot', 'spese', 'bp'].includes(sub) ? sub : 'main');
                     if (sub !== 'dot') loadDot(true);
                     if (sub !== 'spese') loadSpeAdm(true);
                 } else if ((a && a.error === 'password') || (b && b.error === 'password')) {
@@ -2442,6 +2498,140 @@
             };
         }
 
+        /* ================= BUSTE PAGA ================= */
+        let bp = { items: [], employees: [] }, bpLoaded = false, bpQueue = [];
+        const BP_MAX = 8 * 1024 * 1024;
+        function bpMonthLabel(m) { return /^\d{4}-\d{2}$/.test(m) ? MESI[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4) : m; }
+        async function loadBp(silent) {
+            try {
+                const d = await jsonp({ action: 'bpadm', password: adminPassword }, 25000);
+                if (d && d.ok) { bp = d; bpLoaded = true; renderBp(); }
+                else if (!silent) toast((d && d.error) || 'Buste paga non caricate.');
+            } catch (err) { if (!silent) toast('Buste paga non caricate: controlla la connessione.'); }
+        }
+        // propone il dipendente se il nome del file contiene il suo cognome/nome (es. "Cedolino_CAPONE_11-2026.pdf")
+        function bpGuess(fname) {
+            const norm = t => ' ' + String(t).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]+/g, ' ').trim() + ' ';
+            const f = norm(fname);
+            const sc = bp.employees.filter(e => e.active).map(e => {
+                const parts = norm(e.name).trim().split(' ').filter(w => w.length >= 3);
+                const hit = parts.filter(w => f.indexOf(' ' + w + ' ') >= 0).length;
+                return { n: e.name, s: hit === 0 ? 0 : hit + (hit === parts.length ? 10 : 0) };
+            }).sort((x, y) => y.s - x.s);
+            if (!sc.length || !sc[0].s) return '';
+            return sc.length > 1 && sc[1].s === sc[0].s ? '' : sc[0].n;
+        }
+        function bpFillFilters() {
+            const yNow = String(new Date().getFullYear());
+            const years = [...new Set(bp.items.map(x => x.month.slice(0, 4)).concat([yNow]))].sort().reverse();
+            const y0 = $('bpYearF').value || yNow; $('bpYearF').innerHTML = years.map(y => `<option>${y}</option>`).join(''); $('bpYearF').value = years.includes(y0) ? y0 : yNow;
+            if (!$('bpMonthF').options.length) $('bpMonthF').innerHTML = '<option value="">Tutto l\'anno</option>' + MESI.map((m, i) => `<option value="${pad2(i + 1)}">${m}</option>`).join('');
+            const e0 = $('bpEmpF').value || 'ALL', names = [...new Set(bp.employees.map(e => e.name).concat(bp.items.map(x => x.name)))];
+            $('bpEmpF').innerHTML = '<option value="ALL">Tutti</option>' + names.map(n => `<option>${esc(n)}</option>`).join(''); $('bpEmpF').value = names.includes(e0) ? e0 : 'ALL';
+            if (!$('bpMonth').value) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); $('bpMonth').value = d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+        }
+        function renderBp() {
+            bpFillFilters();
+            const y = $('bpYearF').value, m = $('bpMonthF').value, emp = $('bpEmpF').value;
+            const list = bp.items.filter(x => x.month.slice(0, 4) === y && (!m || x.month.slice(5, 7) === m) && (emp === 'ALL' || x.name === emp));
+            $('bpCount').textContent = list.length;
+            $('bpBody').innerHTML = list.length ? list.map(x => `
+                <tr data-id="${esc(x.id)}">
+                    <td data-label="Mese"><strong>${esc(bpMonthLabel(x.month))}</strong></td>
+                    <td data-label="Dipendente"><strong>${esc(x.name)}</strong></td>
+                    <td data-label="Tipo">${esc(x.kind)}</td>
+                    <td data-label="Caricata il">${esc(x.at)}<div class="dot-req-meta">da ${esc(x.by)} · ${esc(x.kb)} KB</div></td>
+                    <td data-label="Vista dal dipendente">${x.seen ? '<span class="badge badge-approved">✓ ' + esc(x.seen) + '</span>' : '<span class="badge badge-pending">Non ancora</span>'}</td>
+                    <td data-label="Azioni"><div class="row-actions">
+                        <button type="button" class="btn btn-small btn-tool" data-bpa="view">Apri</button>
+                        <button type="button" class="btn btn-small btn-danger" data-bpa="del">Elimina</button></div></td>
+                </tr>`).join('') : '<tr><td colspan="6" class="empty">Nessuna busta paga nel periodo.</td></tr>';
+            // chi manca nel mese scelto (solo buste paga, dipendenti attivi)
+            if (m) {
+                const ym = y + '-' + m, has = new Set(bp.items.filter(x => x.month === ym && x.kind === 'Busta paga').map(x => x.name));
+                const act = bp.employees.filter(e => e.active), miss = act.filter(e => !has.has(e.name)).map(e => e.name);
+                $('bpMissing').hidden = false;
+                $('bpMissing').textContent = miss.length ? '📋 ' + bpMonthLabel(ym) + ': caricate ' + (act.length - miss.length) + ' su ' + act.length + '. Mancano: ' + miss.join(', ') + '.' : '✅ ' + bpMonthLabel(ym) + ': caricate tutte (' + act.length + ').';
+            } else $('bpMissing').hidden = true;
+        }
+        ['bpYearF', 'bpMonthF', 'bpEmpF'].forEach(id => $(id).addEventListener('change', renderBp));
+        $('bpReload').addEventListener('click', () => loadBp(false));
+        function renderBpQueue() {
+            $('bpSendRow').hidden = !bpQueue.length;
+            const opts = n => '<option value="">— scegli —</option>' + bp.employees.filter(e => e.active).map(e => `<option ${e.name === n ? 'selected' : ''}>${esc(e.name)}</option>`).join('');
+            $('bpQueue').innerHTML = bpQueue.map((q, i) => `
+                <div class="bp-q ${q.state || ''}" data-i="${i}">
+                    <span class="bp-fn">📄 ${esc(q.file.name)} <em>${Math.max(1, Math.round(q.file.size / 1024))} KB</em></span>
+                    <select data-bpq="emp" ${q.state === 'ok' ? 'disabled' : ''}>${opts(q.emp)}</select>
+                    <span class="bp-st">${q.state === 'ok' ? '✓ caricata' : q.state === 'err' ? '✗ ' + esc(q.err || 'errore') : q.state === 'run' ? 'carico…' : ''}</span>
+                    ${q.state === 'ok' || q.state === 'run' ? '' : '<button type="button" class="btn btn-small btn-del" data-bpq="rm">Togli</button>'}
+                </div>`).join('');
+        }
+        $('bpFiles').addEventListener('change', () => {
+            [...$('bpFiles').files].forEach(f => {
+                if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { toast(f.name + ': non è un PDF.', 5000); return; }
+                if (f.size > BP_MAX) { toast(f.name + ': troppo grande (max 8 MB).', 5000); return; }
+                bpQueue.push({ file: f, emp: bpGuess(f.name) });
+            });
+            $('bpFiles').value = ''; renderBpQueue();
+        });
+        $('bpQueue').addEventListener('change', e => { const s = e.target.closest('[data-bpq="emp"]'); if (s) bpQueue[+s.closest('.bp-q').dataset.i].emp = s.value; });
+        $('bpQueue').addEventListener('click', e => { const b = e.target.closest('[data-bpq="rm"]'); if (b) { bpQueue.splice(+b.closest('.bp-q').dataset.i, 1); renderBpQueue(); } });
+        $('bpClear').addEventListener('click', () => { bpQueue = []; renderBpQueue(); $('bpProg').textContent = ''; });
+        $('bpSend').addEventListener('click', async () => {
+            const month = $('bpMonth').value, kind = $('bpKind').value;
+            if (!/^\d{4}-\d{2}$/.test(month)) { toast('Scegli il mese.'); return; }
+            const todo = bpQueue.filter(q => q.state !== 'ok');
+            if (!todo.length) { toast('Niente da caricare.'); return; }
+            if (todo.some(q => !q.emp)) { toast('Scegli il dipendente per ogni PDF.', 5000); return; }
+            const names = todo.map(q => q.emp);
+            const dup = names.find((n, i) => names.indexOf(n) !== i);
+            if (dup && !confirm(dup + ' ha più di un PDF: verrà tenuto solo l\'ultimo caricato. Continuare?')) return;
+            const already = todo.filter(q => bp.items.some(x => x.name === q.emp && x.month === month && x.kind === kind)).map(q => q.emp);
+            if (already.length && !confirm('Per ' + already.join(', ') + ' c\'è già "' + kind + ' ' + bpMonthLabel(month) + '": verrà sostituita. Continuare?')) return;
+            const btn = $('bpSend'); btn.disabled = true;
+            let done = 0;
+            for (const q of todo) {
+                q.state = 'run'; renderBpQueue(); $('bpProg').textContent = 'Carico ' + (done + 1) + ' di ' + todo.length + '…';
+                try {
+                    const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(new Error('lettura')); r.readAsDataURL(q.file); });
+                    if (data.slice(0, 5) !== 'JVBER') throw new Error('non è un PDF valido');
+                    const id = String(Date.now()) + String(done % 10);
+                    await schPost({ password: adminPassword, op: 'bpadd', id, emp: q.emp, month, kind, data }, 120000);
+                    const ok = await schVerify(async () => { const d = await jsonp({ action: 'bpadm', password: adminPassword }, 15000); if (d && d.ok && (d.items || []).some(x => x.id === id)) { bp = d; return true; } return false; }, 20);
+                    if (ok) { q.state = 'ok'; done++; } else { q.state = 'err'; q.err = 'non confermata, riprova'; }
+                } catch (err) { q.state = 'err'; q.err = err.message === 'lettura' ? 'file non leggibile' : (err.message || 'errore'); }
+                renderBpQueue();
+            }
+            btn.disabled = false;
+            $('bpProg').textContent = done === todo.length ? '✓ ' + done + ' buste paga caricate: i dipendenti hanno ricevuto l\'avviso.' : 'Caricate ' + done + ' su ' + todo.length + ': riprova quelle in rosso.';
+            toast($('bpProg').textContent, 6000);
+            if (done === todo.length) { bpQueue = []; setTimeout(renderBpQueue, 2500); }
+            $('bpYearF').value = month.slice(0, 4); $('bpMonthF').value = month.slice(5, 7);
+            renderBp();
+        });
+        $('bpBody').addEventListener('click', async e => {
+            const b = e.target.closest('[data-bpa]'); if (!b) return;
+            const x = bp.items.find(i => i.id === b.closest('tr').dataset.id); if (!x) return;
+            if (b.dataset.bpa === 'del') {
+                const ok = await showModal({ title: 'Eliminare la busta paga?', body: `<p><b>${esc(x.kind)} ${esc(bpMonthLabel(x.month))}</b> di <b>${esc(x.name)}</b>. Sparisce dall'app del dipendente e il PDF va nel cestino di Drive.</p>`, okText: 'Elimina', okClass: 'btn-danger' });
+                if (!ok) return;
+                try { const d = await jsonp({ action: 'bpdel', id: x.id, password: adminPassword }, 20000); if (d && d.ok) { toast('Busta paga eliminata.'); loadBp(true); } else toast((d && d.error) || 'Non eliminata.'); }
+                catch (err) { toast('Non eliminata: controlla la connessione.'); }
+                return;
+            }
+            b.disabled = true; const old = b.textContent; b.textContent = '…';
+            try {
+                const d = await jsonp({ action: 'bpfile', id: x.id, password: adminPassword }, 40000);
+                if (d && d.ok) {
+                    const url = URL.createObjectURL(b64Blob(d.data, 'application/pdf'));
+                    const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.download = d.name || 'busta_paga.pdf';
+                    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 120000);
+                } else toast('PDF non disponibile.');
+            } catch (err) { toast('Impossibile aprire il PDF.'); }
+            b.disabled = false; b.textContent = old;
+        });
+
         /* sottocartelle della scheda Dipendenti */
         function showEmpSub(k) {
             try { localStorage.setItem('hr_empsub', k); } catch (e) {}
@@ -2449,6 +2639,7 @@
             document.querySelectorAll('#tab-employees [data-esec]').forEach(s => { s.hidden = s.dataset.esec !== k; });
             if (k === 'dot') loadDot(dotLoaded);
             if (k === 'spese') loadSpeAdm(speLoaded);
+            if (k === 'bp') loadBp(bpLoaded);
         }
         $('empSwitch').addEventListener('click', e => { const b = e.target.closest('[data-esub]'); if (b) showEmpSub(b.dataset.esub); });
 
@@ -3836,14 +4027,50 @@
             });
         }
         function schHours(label, d) { const c = schData.rows[label][d]; return schParse(c[0]) + schParse(c[1]); }
+        /* ---------- stessa persona su più righe (es. VITALIANO in Cassa e VITALIANO DEP in Deposito) ----------
+           Due righe sono la stessa persona se hanno lo stesso "= NOME NEL SISTEMA", oppure se una si chiama come
+           l'altra più una parola (es. "VITALIANO DEP"); un'iniziale come "DOMENICO R." o "PEPPE M" è invece un'altra persona. */
+        function schPersonKey() {
+            const staff = schAllStaff(), key = {};
+            staff.forEach(st => { key[st.label] = st.emp ? 'E:' + st.emp : ''; });
+            staff.forEach(st => {
+                if (key[st.label]) return;
+                const base = staff.find(o => o !== st && st.label.indexOf(o.label + ' ') === 0 && /^[A-ZÀ-Ü]{2,}$/i.test(st.label.slice(o.label.length + 1).trim()));
+                key[st.label] = base ? (key[base.label] || 'L:' + base.label) : 'L:' + st.label;
+            });
+            staff.forEach(st => { if (!key[st.label]) key[st.label] = 'L:' + st.label; });
+            return key;
+        }
+        function schSameRows(label) { const k = schPersonKey(); return schAllStaff().map(s => s.label).filter(l => k[l] === k[label]); }
+        function schSecOf(label) { const sec = schCfg.sections.find(s => s.staff.some(x => x.label === label)); return sec ? sec.name : ''; }
+        function schSlotRange(v) { const m = /^(\d{1,2}):(\d{2})\/(\d{1,2}):(\d{2})$/.exec(String(v || '').trim()); if (!m) return null; const a = +m[1] * 60 + +m[2], b = +m[3] * 60 + +m[4]; return b > a ? [a, b] : null; }
+        // turni sovrapposti della stessa persona su righe diverse, giorno per giorno
+        function schOverlaps() {
+            const key = schPersonKey(), groups = {}, out = [], cells = new Set();
+            schAllStaff().forEach(st => { (groups[key[st.label]] = groups[key[st.label]] || []).push(st.label); });
+            Object.values(groups).filter(g => g.length > 1).forEach(g => {
+                for (let d = 0; d < 7; d++) {
+                    const iv = [];
+                    g.forEach(l => [0, 1].forEach(s => { const r = schSlotRange(schData.rows[l][d][s]); if (r) iv.push({ l, s, a: r[0], b: r[1], v: schData.rows[l][d][s] }); }));
+                    for (let i = 0; i < iv.length; i++) for (let j = i + 1; j < iv.length; j++) {
+                        const x = iv[i], y = iv[j];
+                        if (x.l === y.l || x.a >= y.b || y.a >= x.b) continue;
+                        cells.add(x.l + '|' + d + '|' + x.s); cells.add(y.l + '|' + d + '|' + y.s);
+                        out.push({ day: d, text: g.join(' e ') + ' sono la stessa persona: ' + schDayName(d) + ' ' + schDmy(schDate(d)) + ' ha ' + x.v.replace('/', '–') + ' in ' + (schSecOf(x.l) || x.l) + ' e ' + y.v.replace('/', '–') + ' in ' + (schSecOf(y.l) || y.l) });
+                    }
+                }
+            });
+            return { list: out, cells };
+        }
         function schCover(d) {
-            const p = schCfg.afterStart;
-            return schAllStaff().filter(st => String(schData.rows[st.label][d][1] || '').indexOf(p) === 0).length;
+            const p = schCfg.afterStart, key = schPersonKey(), seen = new Set();
+            schAllStaff().forEach(st => { if (String(schData.rows[st.label][d][1] || '').indexOf(p) === 0) seen.add(key[st.label]); });
+            return seen.size;
         }
         // Collega il nome usato nelle richieste (es. "ROSATO DOMENICO") alla riga della tabella (es. "DOMENICO R.")
         function schLabelMap() {
             const staff = schAllStaff(), map = {};
-            const byEmp = {}; staff.forEach(st => { if (st.emp) byEmp[st.emp] = st.label; });
+            const byEmp = {}; staff.forEach(st => { if (st.emp && !byEmp[st.emp]) byEmp[st.emp] = st.label; });
             const tok = x => String(x).toUpperCase().split(/\s+/).filter(Boolean);
             const names = new Set(requests.map(r => r.name)); employees.forEach(e => names.add(e.name));
             names.forEach(name => {
@@ -3861,7 +4088,8 @@
             return map;
         }
         function schDayReqs(map, label, iso) {
-            return requests.filter(r => map[r.name] === label && r.status !== 'Rifiutato' && r.startDate <= iso && r.endDate >= iso);
+            const same = schSameRows(label);
+            return requests.filter(r => same.indexOf(map[r.name]) >= 0 && r.status !== 'Rifiutato' && r.startDate <= iso && r.endDate >= iso);
         }
         // richiesta in conflitto con l'orario: la persona lavora mentre ha ferie/malattia/giorno libero,
         // oppure lavora proprio nella mezza giornata chiesta (mattina o pomeriggio)
@@ -3887,16 +4115,21 @@
             const FILL = { 'Ferie': 'FERIE', 'Malattia': 'MALATTIA', 'Giorno Libero': 'GIORNO LIBERO' };
             let changed = 0; const skipped = [];
             inWeek.filter(r => r.status === 'Approvato').forEach(r => {
-                const label = map[r.name];
-                if (!label) { skipped.push(r.name + ': non trovato nella tabella'); return; }
+                const label0 = map[r.name];
+                if (!label0) { skipped.push(r.name + ': non trovato nella tabella'); return; }
+                const rowsOf = schSameRows(label0);           // la stessa persona può essere su più righe (es. Cassa e Deposito)
                 for (let d = 0; d < 7; d++) {
                     const iso = schIso(d); if (iso < r.startDate || iso > r.endDate) continue;
-                    const cell = schData.rows[label][d]; let want;
-                    if (FILL[r.type]) want = [FILL[r.type], FILL[r.type]];
-                    else if (r.type === 'Permesso' && r.slot === 'Mattina') want = ['PERMESSO', cell[1]];
-                    else if (r.type === 'Permesso' && r.slot === 'Pomeriggio') want = [cell[0], 'PERMESSO'];
-                    else { skipped.push(label + ' ' + schDmy(schDate(d)) + ': mezza giornata senza mattina/pomeriggio'); continue; }
-                    if (cell[0] !== want[0] || cell[1] !== want[1]) { schData.rows[label][d] = want; changed++; }
+                    if (r.type === 'Permesso' && r.slot !== 'Mattina' && r.slot !== 'Pomeriggio') { skipped.push(label0 + ' ' + schDmy(schDate(d)) + ': mezza giornata senza mattina/pomeriggio'); continue; }
+                    const si = r.slot === 'Mattina' ? 0 : 1;
+                    // mezza giornata: va nella riga dove quella fascia è di lavoro (se nessuna, nella riga principale)
+                    let targets = rowsOf;
+                    if (r.type === 'Permesso') { const w = rowsOf.filter(l => schParse(schData.rows[l][d][si]) > 0); targets = w.length ? w : [label0]; }
+                    targets.forEach(label => {
+                        const cell = schData.rows[label][d];
+                        const want = FILL[r.type] ? [FILL[r.type], FILL[r.type]] : (si === 0 ? ['PERMESSO', cell[1]] : [cell[0], 'PERMESSO']);
+                        if (cell[0] !== want[0] || cell[1] !== want[1]) { schData.rows[label][d] = want; changed++; }
+                    });
                 }
             });
             const pending = inWeek.filter(r => r.status === 'In attesa').length;
@@ -4103,7 +4336,7 @@
                 h += '<th colspan="3" class="dsep ' + (isHoliday(iso) ? 'hol' : '') + '">' + schDayName(i) + '<small>' + schDmy(schDate(i)) + (isHoliday(iso) ? ' · FESTIVO' : '') + '</small></th>';
             }
             h += '<th class="dsep">TOTALE ORE</th></tr></thead><tbody>';
-            const conflicts = [], lmap = schLabelMap(), dayTot = [0, 0, 0, 0, 0, 0, 0];
+            const conflicts = [], lmap = schLabelMap(), dayTot = [0, 0, 0, 0, 0, 0, 0], ovl = schOverlaps();
             let grand = 0;
             schCfg.sections.forEach(sec => {
                 h += '<tr class="sch-sec"><td class="sch-name" colspan="1">' + esc(sec.name) + '</td><td colspan="22"></td></tr>';
@@ -4121,7 +4354,8 @@
                         }
                         const hrs = schHours(stf.label, d); tot += hrs; dayTot[d] += hrs;
                         for (let s = 0; s < 2; s++) {
-                            h += '<td class="' + (cls + (s === 0 ? ' dsep' : '')).trim() + '" title="' + esc(ttl) + '"><select data-l="' + esc(stf.label) + '" data-d="' + d + '" data-s="' + s + '" style="background:' + schColor(row[d][s]) + (schLabel(row[d][s]).length > 11 ? ';font-size:0.64rem' : '') + '">' + schOpts(row[d][s]) + '</select></td>';
+                            const dup = ovl.cells.has(stf.label + '|' + d + '|' + s);
+                            h += '<td class="' + (cls + (dup ? ' sch-dup' : '') + (s === 0 ? ' dsep' : '')).trim() + '" title="' + esc(dup ? 'Turno sovrapposto con l\'altra riga della stessa persona' : ttl) + '"><select data-l="' + esc(stf.label) + '" data-d="' + d + '" data-s="' + s + '" style="background:' + schColor(row[d][s]) + (schLabel(row[d][s]).length > 11 ? ';font-size:0.64rem' : '') + '">' + schOpts(row[d][s]) + '</select></td>';
                         }
                         h += '<td class="sch-h">' + fmtH(hrs) + '</td>';
                     }
@@ -4146,8 +4380,9 @@
 
             // riquadro informazioni: avvisi + permessi
             let i = '';
-            if (conflicts.length || lacking.length) {
+            if (conflicts.length || lacking.length || ovl.list.length) {
                 i += '<div class="sch-box"><h3>⚠ Da controllare</h3><ul>';
+                ovl.list.forEach(c => { i += '<li class="bad">Turni sovrapposti: ' + esc(c.text) + '</li>'; });
                 conflicts.forEach(c => { i += '<li class="warn">' + esc(c.who) + ' lavora ' + esc(c.day) + ' ma ha: ' + esc(c.what) + '</li>'; });
                 lacking.forEach(c => { i += '<li class="bad">Copertura insufficiente: ' + esc(c) + '</li>'; });
                 i += '</ul></div>';
@@ -4249,7 +4484,9 @@
         function schSnapshot(hrs) {
             const who = schLabelMap(), legend = {};
             schCfg.legend.forEach(l => { if (l.label) legend[l.v] = l.label; });
-            return JSON.stringify({ rows: schCloneRows(schData.rows), who, legend, hrs: !!hrs });
+            const multi = {};
+            Object.keys(who).forEach(n => { const rows = schSameRows(who[n]); if (rows.length > 1) multi[n] = rows; });
+            return JSON.stringify({ rows: schCloneRows(schData.rows), who, multi, legend, hrs: !!hrs });
         }
 
         /* ---------- Modelli di orario ---------- */
@@ -4665,8 +4902,10 @@
                 const abs = schConflict(pmap, st.label, d);
                 if (abs) conflicts.push(st.label + ' · ' + schDayName(d) + ' ' + schDmy(schDate(d)) + ' (' + typeFull(abs) + ', ' + abs.status + ')');
             } });
-            const lacking = []; for (let d = 0; d < 7; d++) if (schCover(d) < schCfg.minPeople) lacking.push(schDayName(d) + ' ' + schDmy(schDate(d)));
+            const lacking = []; for (let d = 0; d < 7; d++) if (!schNoCheck(d) && schCover(d) < schCfg.minPeople) lacking.push(schDayName(d) + ' ' + schDmy(schDate(d)));
+            const ovlP = schOverlaps().list;
             let warn = '';
+            if (ovlP.length) warn += '<p style="color:#c00000;font-weight:800">⚠ Turni sovrapposti della stessa persona: ' + ovlP.map(o => esc(o.text)).join('; ') + '</p>';
             if (conflicts.length) warn += '<p class="warn" style="color:#b45f00;font-weight:800">⚠ Chi lavora pur avendo una richiesta: ' + conflicts.map(esc).join('; ') + '</p>';
             if (lacking.length) warn += '<p style="color:#c00000;font-weight:800">⚠ Copertura insufficiente: ' + lacking.map(esc).join(', ') + '</p>';
             const modal = $('modal'); modal.classList.add('wide');
