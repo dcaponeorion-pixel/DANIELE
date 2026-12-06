@@ -406,6 +406,17 @@
         .dash-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
         .dash-actions .btn { width: auto; padding: 10px 16px; }
         .filters-grid { display: grid; grid-template-columns: 1.2fr 1.5fr 0.9fr 0.9fr auto; gap: 10px; margin-bottom: 16px; align-items: end; }
+        .filters-grid.req-filters { grid-template-columns: 1.1fr .9fr 1.4fr .9fr .8fr .8fr auto; }
+        .rf-info { margin: -6px 0 14px; padding: 8px 12px; border-radius: 10px; background: #fff4ec; border: 2px solid #ffb27a; font-weight: 800; color: var(--unieuro-blue-dark); font-size: .92rem; }
+        .sh-list { max-height: 60vh; overflow: auto; display: grid; gap: 12px; }
+        .sh-month h4 { margin: 0 0 6px; color: var(--unieuro-orange); text-transform: uppercase; letter-spacing: .4px; }
+        .sh-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 10px; border: 2px solid var(--border); border-radius: 12px; margin-bottom: 6px; }
+        .sh-row em { display: block; font-style: normal; font-size: .82rem; color: #5b6573; }
+        .sh-act { display: flex; gap: 6px; flex-wrap: wrap; }
+        .sh-row[hidden], .sh-month[hidden] { display: none; }
+        .arch-more { display: block; width: 100%; margin-top: 8px; }
+        @media (max-width: 1200px) { .filters-grid.req-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 600px) { .filters-grid.req-filters { grid-template-columns: 1fr 1fr; } .filters-grid.req-filters .rf-search { grid-column: 1 / -1; } }
         .filters-grid.export-filters { grid-template-columns: repeat(5, minmax(0, 1fr)); }
         .filters-grid.stats-controls { grid-template-columns: 160px minmax(0, 320px); }
         .filters-grid label { display: block; font-size: 0.8rem; font-weight: 800; color: #333; margin-bottom: 4px; }
@@ -566,6 +577,17 @@
         .acc-box h3 { font-size: 0.95rem; color: var(--unieuro-blue-dark); margin-bottom: 6px; }
         .acc-box p { font-size: 0.88rem; font-weight: 700; margin-bottom: 8px; }
         .acc-box .warn { color: #c00000; }
+        .rep-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin: 6px 0; }
+        .rep-row label { display: block; font-weight: 800; font-size: .85rem; margin-bottom: 4px; }
+        .rep-row input, #shFind { width: 200px; padding: 9px 10px; border: 2px solid var(--border); border-radius: 8px; font: inherit; font-weight: 700; }
+        #shFind { width: 100%; }
+        .rep-info { font-size: .88rem; font-weight: 700; color: #5b6573; margin-top: 6px; }
+        .arch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+        .arch-y { border: 2px solid var(--border); border-radius: 12px; padding: 12px 14px; background: #fff; }
+        .arch-y h4 { margin: 0 0 6px; color: var(--unieuro-blue-dark); font-size: 1.05rem; }
+        .arch-y ul { margin: 0 0 10px 18px; font-size: .88rem; font-weight: 700; }
+        .arch-y.done { background: #f1f8f3; border-color: #9fd3ae; }
+        #archBox .warn { color: #c00000; font-weight: 800; }
         .attach-btn { border: 1px solid var(--unieuro-blue); background: #eef3fb; color: var(--unieuro-blue-dark); border-radius: 8px; padding: 2px 8px; font-weight: 900; font-size: 0.78rem; cursor: pointer; font-family: inherit; margin-top: 4px; }
         .proto { display: block; font-size: 0.8rem; font-weight: 800; color: #445; margin-top: 3px; }
         .read-btn { border: 0; background: none; color: var(--unieuro-blue); font-weight: 900; font-size: 0.74rem; cursor: pointer; padding: 2px 0 0; font-family: inherit; text-decoration: underline; }
@@ -816,15 +838,20 @@
                             <h2>Pannello di Controllo HR</h2>
                             <div class="print-only" id="printSubPending"></div>
 
-                            <div class="filters-grid no-print">
+                            <div class="filters-grid req-filters no-print">
                                 <div><label for="filterEmployee">Dipendente</label>
                                     <select id="filterEmployee"><option value="ALL">Tutti i dipendenti</option></select></div>
-                                <div><label for="filterSearch">Cerca</label>
-                                    <input type="search" id="filterSearch" placeholder="Nome, tipo, note..."></div>
+                                <div><label for="filterType">Tipo</label>
+                                    <select id="filterType"><option value="ALL">Tutti i tipi</option><option value="Ferie">Ferie</option><option value="Giorno Libero">Giorno Libero</option><option value="Permesso">Mezza Giornata</option><option value="Malattia">Malattia</option></select></div>
+                                <div class="rf-search"><label for="filterSearch">Cerca</label>
+                                    <input type="search" id="filterSearch" placeholder="Nome, note, protocollo, motivo…"></div>
+                                <div><label for="filterPeriod">Periodo</label>
+                                    <select id="filterPeriod"><option value="">Qualsiasi</option><option value="tm">Questo mese</option><option value="lm">Mese scorso</option><option value="nm">Mese prossimo</option><option value="ty">Quest'anno</option><option value="ly">Anno scorso</option><option value="custom">Date a scelta…</option></select></div>
                                 <div><label for="filterFrom">Dal</label><input type="date" id="filterFrom"></div>
                                 <div><label for="filterTo">Al</label><input type="date" id="filterTo"></div>
                                 <div><button type="button" class="btn btn-small btn-del" id="filterReset">Azzera</button></div>
                             </div>
+                            <div class="rf-info no-print" id="filterInfo" hidden></div>
 
                             <div class="toolbar" id="toolbarPending">
                                 <label class="selall"><input type="checkbox" data-selall="pending"> Seleziona tutto</label>
@@ -963,6 +990,7 @@
                             <span class="sch-grp-t">Esporta e pubblica</span>
                             <button type="button" class="btn btn-small btn-del" data-sch="download">Immagine</button>
                             <button type="button" class="btn btn-small btn-del" data-sch="pdf">PDF</button>
+                            <button type="button" class="btn btn-small btn-tool" data-sch="history" title="Tutti gli orari già pubblicati">🗂 Cronologia</button>
                             <button type="button" class="btn btn-small" data-sch="publish">&#10003; Pubblica ai dipendenti</button>
                             <button type="button" class="btn btn-small btn-danger" data-sch="unpublish" id="schUnpub" hidden>Ritira</button>
                         </div>
@@ -1226,11 +1254,26 @@
                             <button type="button" class="btn btn-small btn-success" id="accBackupNow">Fai un backup adesso</button>
                         </div>
                         <div class="acc-box">
-                            <h3>Automatismi del lunedì</h3>
+                            <h3>Automatismi</h3>
                             <p id="accAuto">…</p>
                             <p id="accNext"></p>
                         </div>
                     </div>
+                </div>
+                <div class="card">
+                    <h2>Riepilogo mensile</h2>
+                    <p class="hint-left">Ogni <b>1° del mese</b> alle 7 ti arriva per email un PDF con il mese appena finito: assenze approvate, ore da orario, spese negozio e dotazioni. Qui puoi vederlo o mandarlo quando vuoi.</p>
+                    <div class="rep-row">
+                        <div><label for="repMonth">Mese</label><input type="month" id="repMonth"></div>
+                        <button type="button" class="btn btn-small btn-del" id="repPdf">Scarica PDF</button>
+                        <button type="button" class="btn btn-small btn-success" id="repSend">Invia per email ora</button>
+                    </div>
+                    <p class="rep-info" id="repInfo"></p>
+                </div>
+                <div class="card">
+                    <h2>Archivio annuale</h2>
+                    <p class="hint-left">Sposta in un file a parte i dati degli <b>anni già finiti</b> (richieste, cambi turno, spese negozio, dotazioni consegnate e registro), così l'app resta veloce. Le richieste ancora in attesa e le dotazioni da consegnare restano qui. Ogni archivio è un foglio Google che apri quando vuoi dalla cartella "Backup HR Orion SRL / Archivio annuale".</p>
+                    <div id="archBox"><p class="muted">Carico…</p></div>
                 </div>
                 <div class="card">
                     <h2>Registro delle attività <span class="count" id="logCount">0</span></h2>
@@ -1273,7 +1316,7 @@
     <div id="toast" class="toast" hidden></div>
 
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxG8RELGeWqpyC_X8sAX4d992yiDInWlnXAEEFomKZxSiCL9TUGCysWgu69IG-MkqIO/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwS9Mne9jQ4L6nHQTGIgdKKkj238LabG5POX_vKA1Vox0Iql4fXyF_4CS7y1YO71EQ/exec";
 
         // Chiamata verso Google Script: prima via JSONP (tag script), se non va via fetch (piano B)
         function jsonpOnce(params, timeoutMs) {
@@ -1513,6 +1556,7 @@
                 const { a, b, c } = (lg && lg.ok) ? await fetchAll(pass) : { a: lg, b: lg };
                 if (a && a.ok && b && b.ok) {
                     adminPassword = pass; swaps = (c && c.ok && c.swaps) || [];
+                    lsSet('hr_adm_last_act', String(Date.now()));
                     lsSet('hr_admin_user', adminUser); $('whoAmI').textContent = adminUser;
                     requests = a.requests || [];
                     employees = b.employees || [];
@@ -1537,6 +1581,27 @@
             }
             btn.disabled = false; btn.textContent = 'Accedi';
         }
+
+        /* ---------- Uscita automatica per inattività ---------- */
+        // telefono/tablet: 30 giorni senza usare l'app · computer: 8 ore
+        const IDLE_MOBILE = 30 * 24 * 3600 * 1000, IDLE_PC = 8 * 3600 * 1000;
+        function isMobileDev() {
+            const ua = navigator.userAgent || '';
+            return /android|iphone|ipad|ipod|mobile/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+                window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+        function idleLimit() { return isMobileDev() ? IDLE_MOBILE : IDLE_PC; }
+        let idleLast = 0;
+        function idleTouch(force) {
+            const now = Date.now();
+            if (!force && now - idleLast < 30000) return;
+            idleLast = now; lsSet('hr_adm_last_act', String(now));
+        }
+        function idleExpired() { const t = Number(lsGet('hr_adm_last_act') || 0); return t > 0 && Date.now() - t > idleLimit(); }
+        ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(ev => document.addEventListener(ev, () => { if (!!adminPassword) idleTouch(false); }, { passive: true, capture: true }));
+        function idleCheck() { if (!!adminPassword && idleExpired()) { logoutAdmin(); setLoginMsg('info', 'Sei uscito automaticamente dopo un periodo di inattività. Accedi di nuovo.'); }; }
+        setInterval(idleCheck, 60000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) idleCheck(); });
 
         function logoutAdmin() {
             if (window.HRN) HRN.leave();
@@ -2315,12 +2380,20 @@
         /* ================= RICHIESTE ================= */
         function sortById(list) { return list.sort(byIdDesc); }
 
+        function reqDays(r) {
+            if (r.type === 'Permesso') return 0.5;
+            const a = parseISO(r.startDate), b = parseISO(r.endDate);
+            if (!a || !b) return 0;
+            return Math.max(1, Math.round((b - a) / 86400000) + 1);
+        }
         function passFilters(r) {
             const emp = $('filterEmployee').value;
             if (emp !== 'ALL' && r.name !== emp) return false;
+            const ty = $('filterType').value;
+            if (ty !== 'ALL' && r.type !== ty) return false;
             const q = $('filterSearch').value.trim().toLowerCase();
             if (q) {
-                const hay = [r.name, r.type, typeFull(r), r.notes, r.status, r.reason, fmtDate(r.startDate), fmtDate(r.endDate)].join(' ').toLowerCase();
+                const hay = [r.name, r.type, typeFull(r), r.notes, r.status, r.reason, r.protocol, fmtDate(r.startDate), fmtDate(r.endDate)].join(' ').toLowerCase();
                 if (!q.split(/\s+/).every(w => hay.includes(w))) return false;
             }
             const from = $('filterFrom').value, to = $('filterTo').value;
@@ -2328,12 +2401,27 @@
             if (to && r.startDate > to) return false;
             return true;
         }
-        ['filterEmployee', 'filterFrom', 'filterTo'].forEach(id => $(id).addEventListener('change', renderRequests));
-        $('filterSearch').addEventListener('input', renderRequests);
+        function setPeriod(k) {
+            const t = new Date(), y = t.getFullYear(), m = t.getMonth();
+            const iso = d => isoOf(d), r = (a, b) => { $('filterFrom').value = iso(a); $('filterTo').value = iso(b); };
+            if (k === 'tm') r(new Date(y, m, 1), new Date(y, m + 1, 0));
+            else if (k === 'lm') r(new Date(y, m - 1, 1), new Date(y, m, 0));
+            else if (k === 'nm') r(new Date(y, m + 1, 1), new Date(y, m + 2, 0));
+            else if (k === 'ty') r(new Date(y, 0, 1), new Date(y, 11, 31));
+            else if (k === 'ly') r(new Date(y - 1, 0, 1), new Date(y - 1, 11, 31));
+            else if (k === '') { $('filterFrom').value = ''; $('filterTo').value = ''; }
+        }
+        $('filterPeriod').addEventListener('change', () => { setPeriod($('filterPeriod').value); archLimit = { approved: 30, rejected: 30 }; renderRequests(); if ($('filterPeriod').value === 'custom') $('filterFrom').focus(); });
+        ['filterFrom', 'filterTo'].forEach(id => $(id).addEventListener('change', () => { $('filterPeriod').value = ($('filterFrom').value || $('filterTo').value) ? 'custom' : ''; archLimit = { approved: 30, rejected: 30 }; renderRequests(); }));
+        ['filterEmployee', 'filterType'].forEach(id => $(id).addEventListener('change', () => { archLimit = { approved: 30, rejected: 30 }; renderRequests(); }));
+        $('filterSearch').addEventListener('input', () => { archLimit = { approved: 30, rejected: 30 }; renderRequests(); });
         $('filterReset').addEventListener('click', () => {
-            $('filterEmployee').value = 'ALL'; $('filterSearch').value = ''; $('filterFrom').value = ''; $('filterTo').value = '';
+            $('filterEmployee').value = 'ALL'; $('filterType').value = 'ALL'; $('filterSearch').value = ''; $('filterPeriod').value = ''; $('filterFrom').value = ''; $('filterTo').value = '';
+            archLimit = { approved: 30, rejected: 30 };
             renderRequests();
         });
+        let archLimit = { approved: 30, rejected: 30 };
+        document.addEventListener('click', e => { const b = e.target.closest('[data-archmore]'); if (b) { archLimit[b.dataset.archmore] += 30; renderRequests(); } });
 
         function overlapsWith(req) {
             return requests.filter(o => o.status === 'Approvato' && o.id !== req.id && o.name !== req.name &&
@@ -2421,8 +2509,15 @@
             }
             $('countApproved').textContent = approved.length;
             $('countRejected').textContent = rejected.length;
-            $('archiveApproved').innerHTML = approved.length ? approved.map(archiveItem).join('') : '<div class="empty">Nessuna richiesta approvata</div>';
-            $('archiveRejected').innerHTML = rejected.length ? rejected.map(archiveItem).join('') : '<div class="empty">Nessuna richiesta rifiutata</div>';
+            const more = (k, list) => list.length > archLimit[k] ? `<button type="button" class="btn btn-small btn-tool arch-more" data-archmore="${k}">Mostra altre (${list.length - archLimit[k]})</button>` : '';
+            $('archiveApproved').innerHTML = approved.length ? approved.slice(0, archLimit.approved).map(archiveItem).join('') + more('approved', approved) : '<div class="empty">Nessuna richiesta approvata</div>';
+            $('archiveRejected').innerHTML = rejected.length ? rejected.slice(0, archLimit.rejected).map(archiveItem).join('') + more('rejected', rejected) : '<div class="empty">Nessuna richiesta rifiutata</div>';
+            const active = $('filterEmployee').value !== 'ALL' || $('filterType').value !== 'ALL' || $('filterSearch').value.trim() || $('filterFrom').value || $('filterTo').value;
+            $('filterInfo').hidden = !active;
+            if (active) {
+                const days = all.filter(r => r.status === 'Approvato').reduce((a, r) => a + reqDays(r), 0);
+                $('filterInfo').textContent = '🔎 Trovate ' + all.length + ' richieste: ' + pending.length + ' in attesa, ' + approved.length + ' approvate (' + String(days).replace('.', ',') + ' giorni), ' + rejected.length + ' rifiutate.';
+            }
             updateAllToolbars();
         }
 
@@ -3136,7 +3231,12 @@
         function drawLog() {
             $('accUser').textContent = adminUser;
             $('accBackup').innerHTML = logInfo.lastBackup ? 'Ultimo backup: <b>' + esc(logInfo.lastBackup) + '</b>. Si tengono le ultime 8 copie nella cartella "Backup HR Orion SRL / Backup automatici".' : '<span class="warn">Nessun backup ancora fatto.</span>';
-            $('accAuto').innerHTML = logInfo.autoOn ? 'Attivi: backup ogni lunedì notte e promemoria via email il lunedì mattina.' : '<span class="warn">Non attivi: esegui la funzione <b>setup</b> nello script Google.</span>';
+            $('accAuto').innerHTML = !logInfo.autoOn ? '<span class="warn">Non attivi: esegui la funzione <b>installaAutomazioni</b> nello script Google.</span>'
+                : 'Attivi: backup ogni lunedì notte e promemoria via email il lunedì mattina.' + (logInfo.autoMonthly ? ' Riepilogo via email il 1° del mese.' : '<br><span class="warn">Per il riepilogo mensile automatico esegui di nuovo <b>installaAutomazioni</b> nello script Google.</span>');
+            if (logInfo.filesBackup) $('accBackup').innerHTML += '<br>Copia di scontrini e allegati: <b>' + esc(logInfo.filesBackup) + '</b>.';
+            $('repInfo').textContent = logInfo.lastReport ? 'Ultimo riepilogo inviato: ' + logInfo.lastReport : 'Nessun riepilogo ancora inviato.';
+            if (!$('repMonth').value) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); $('repMonth').value = d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+            loadArch();
             const nw = logInfo.nextWeek;
             $('accNext').innerHTML = nw ? (nw.published ? 'Orario della settimana dal ' + fmtDate(nw.monday) + ': <b>pubblicato</b>.' : '<span class="warn">Orario della settimana dal ' + fmtDate(nw.monday) + ' non ancora pubblicato.</span>') : '';
             const sel = $('logUser'), cur = sel.value, users = [...new Set(logRows.map(l => l.user))].sort();
@@ -3199,6 +3299,58 @@
             const list = logFiltered(); if (!list.length) { toast('Niente da esportare.'); return; }
             saveBlobAdmin(buildXlsxMulti([{ name: 'Registro', header: ['Data', 'Utente', 'Azione', 'Dettaglio'], widths: [18, 24, 34, 70], rows: list.map(l => [l.at, l.user, l.action, l.detail]) }]), 'registro_attivita_' + isoOf(new Date()) + '.xlsx');
         });
+        /* ---------- riepilogo mensile ---------- */
+        $('repPdf').addEventListener('click', async () => {
+            const m = $('repMonth').value; if (!m) { toast('Scegli il mese.'); return; }
+            const b = $('repPdf'); b.disabled = true; b.textContent = 'Preparo…';
+            try {
+                const d = await jsonp({ action: 'monthrep', month: m, password: adminPassword }, 90000);
+                if (d && d.ok && d.data) saveBlob(b64Blob(d.data, 'application/pdf'), 'riepilogo_' + m + '.pdf');
+                else toast('Riepilogo non disponibile: ' + ((d && d.error) || 'errore'), 7000);
+            } catch (e) { toast('Riepilogo non riuscito: riprova.'); }
+            b.disabled = false; b.textContent = 'Scarica PDF';
+        });
+        $('repSend').addEventListener('click', async () => {
+            const m = $('repMonth').value; if (!m) { toast('Scegli il mese.'); return; }
+            const b = $('repSend'); b.disabled = true; b.textContent = 'Invio…';
+            try {
+                const d = await jsonp({ action: 'monthrep', month: m, send: '1', password: adminPassword }, 90000);
+                if (d && d.ok) { toast('Riepilogo di ' + d.sent + ' inviato a ' + d.to + '.', 6000); loadLog(); }
+                else toast('Invio non riuscito: ' + ((d && d.error) || 'errore'), 7000);
+            } catch (e) { toast('Invio non confermato: controlla la posta tra qualche minuto.', 7000); }
+            b.disabled = false; b.textContent = 'Invia per email ora';
+        });
+
+        /* ---------- archivio annuale ---------- */
+        let archLoading = false;
+        async function loadArch() {
+            if (archLoading) return; archLoading = true;
+            try {
+                const d = await jsonp({ action: 'archinfo', password: adminPassword }, 40000);
+                if (!d || !d.ok) { $('archBox').innerHTML = '<p class="warn">Archivio non disponibile: aggiorna Code.gs.</p>'; return; }
+                const done = d.archives || [], todo = d.pending || [];
+                const L = { 'Richieste': ['richiesta', 'richieste'], 'Cambi turno': ['cambio turno', 'cambi turno'], 'Spese negozio': ['spesa negozio', 'spese negozio'], 'Dotazioni': ['dotazione', 'dotazioni'], 'Registro': ['riga del registro', 'righe del registro'] };
+                const name = (k, n) => (L[k] ? L[k][n === 1 ? 0 : 1] : k);
+                $('archBox').innerHTML = (todo.length ? '<div class="arch-grid">' + todo.map(t => `<div class="arch-y"><h4>Anno ${t.year}</h4><ul>${Object.keys(t.counts).map(k => `<li>${t.counts[k]} ${esc(name(k, t.counts[k]))}</li>`).join('')}</ul><button type="button" class="btn btn-small btn-tool" data-arch="${t.year}">Archivia il ${t.year}</button></div>`).join('') + '</div>'
+                        : '<p class="muted">Niente da archiviare: ci sono solo dati dell\'anno in corso (' + d.current + ').</p>') +
+                    (done.length ? '<h3 class="dot-sub">Archivi già fatti</h3><div class="arch-grid">' + done.map(a => `<div class="arch-y done"><h4>📦 Archivio ${a.year}</h4><a class="btn btn-small btn-success" style="text-decoration:none;display:inline-block" href="${esc(a.url)}" target="_blank" rel="noopener">Apri in Google Fogli</a></div>`).join('') + '</div>' : '');
+            } catch (e) { $('archBox').innerHTML = '<p class="warn">Impossibile caricare l\'archivio.</p>'; }
+            finally { archLoading = false; }
+        }
+        $('archBox').addEventListener('click', async e => {
+            const b = e.target.closest('[data-arch]'); if (!b) return;
+            const y = b.dataset.arch;
+            const ok = await showModal({ title: 'Archiviare il ' + y + '?', okText: 'Archivia', okClass: 'btn-success',
+                body: `<p>I dati del <b>${y}</b> vengono copiati nel file <b>"Archivio HR Orion ${y}"</b> e poi tolti dall'app.</p><p>Non spariranno: li apri quando vuoi in Google Fogli. Nelle statistiche dell'app però non compariranno più.</p><p class="muted">Consiglio: fai prima un backup con "Fai un backup adesso".</p>` });
+            if (!ok) return;
+            b.disabled = true; b.textContent = 'Archivio in corso…';
+            try {
+                const d = await jsonp({ action: 'archrun', year: y, password: adminPassword }, 120000);
+                if (d && d.ok) { toast('Anno ' + y + ' archiviato: ' + d.total + ' righe spostate.', 7000); await loadAll(true); loadLog(); }
+                else { toast('Archivio non riuscito: ' + ((d && d.error) || 'errore'), 8000); b.disabled = false; b.textContent = 'Archivia il ' + y; }
+            } catch (err) { toast('Archivio non confermato: ricarica tra un minuto e controlla.', 8000); loadArch(); }
+        });
+
         $('accBackupNow').addEventListener('click', async () => {
             const b = $('accBackupNow'); b.disabled = true; b.textContent = 'Backup in corso…';
             try {
@@ -3774,6 +3926,51 @@
             }
             return ok;
         }
+        /* ---------- Cronologia degli orari pubblicati ---------- */
+        async function schHistory() {
+            let weeks = [];
+            try { const d = await jsonp({ action: 'schedinit', password: adminPassword }, 25000); if (d && d.ok) { weeks = d.weeks || []; schWeeks = weeks; } } catch (e) {}
+            const pub = weeks.filter(w => w.published).sort((a, b) => a.week < b.week ? 1 : -1);
+            const byMonth = {};
+            pub.forEach(w => { const k = w.week.slice(0, 7); (byMonth[k] = byMonth[k] || []).push(w); });
+            const dmy = iso => iso.split('-').reverse().join('/');
+            const end = iso => { const d = parseISO(iso); d.setDate(d.getDate() + 6); return isoOf(d); };
+            const body = pub.length ? '<input type="search" id="shFind" placeholder="Cerca una data (es. 03/2026 o 15/03)…" style="margin-bottom:10px">' +
+                '<div class="sh-list" id="shList">' + Object.keys(byMonth).map(k => `<div class="sh-month" data-k="${k}"><h4>${MESI[+k.slice(5, 7) - 1]} ${k.slice(0, 4)}</h4>` +
+                byMonth[k].map(w => `<div class="sh-row" data-w="${w.week}" data-txt="${dmy(w.week)} ${dmy(end(w.week))}"><span><b>${dmy(w.week)} → ${dmy(end(w.week))}</b>${w.at ? `<em>pubblicato il ${esc(w.at)}</em>` : ''}</span>` +
+                `<span class="sh-act"><button type="button" class="btn btn-small btn-tool" data-sh="open">Apri</button><button type="button" class="btn btn-small btn-del" data-sh="img">Immagine</button><button type="button" class="btn btn-small btn-del" data-sh="pdf">PDF</button></span></div>`).join('') + '</div>').join('') + '</div>'
+                : '<p class="muted">Nessun orario pubblicato finora.</p>';
+            const pr = showModal({ title: '🗂 Cronologia orari pubblicati (' + pub.length + ')', body, okText: 'Chiudi', cancelText: 'Indietro' });
+            const list = $('shList');
+            if (list) {
+                $('shFind').addEventListener('input', () => {
+                    const q = $('shFind').value.trim();
+                    list.querySelectorAll('.sh-row').forEach(r => { r.hidden = !!q && r.dataset.txt.indexOf(q) < 0; });
+                    list.querySelectorAll('.sh-month').forEach(m => { m.hidden = ![...m.querySelectorAll('.sh-row')].some(r => !r.hidden); });
+                });
+                list.addEventListener('click', async e => {
+                    const b = e.target.closest('[data-sh]'); if (!b) return;
+                    const w = b.closest('.sh-row').dataset.w;
+                    if (b.dataset.sh === 'open') { $('modalCancel').click(); schGoto(w); return; }
+                    b.disabled = true; const old = b.textContent; b.textContent = '…';
+                    try {
+                        const d = await jsonp({ action: 'schedimgadm', week: w, password: adminPassword }, 40000);
+                        if (!d || !d.ok || !d.data) { toast('Immagine dell\'orario non disponibile.'); }
+                        else if (b.dataset.sh === 'img') {
+                            const l = document.createElement('a'); l.href = d.data; l.download = 'orario_pubblicato_' + w + (/^data:image\/jpeg/.test(d.data) ? '.jpg' : '.png'); document.body.appendChild(l); l.click(); l.remove();
+                        } else {
+                            const im = new Image();
+                            await new Promise((res, rej) => { im.onload = res; im.onerror = rej; im.src = d.data; });
+                            const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+                            const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(im, 0, 0);
+                            saveBlob(makePdfFromCanvas(cv), 'orario_pubblicato_' + w + '.pdf');
+                        }
+                    } catch (err) { toast('Impossibile scaricare l\'orario.'); }
+                    b.disabled = false; b.textContent = old;
+                });
+            }
+            await pr;
+        }
         async function schGoto(start) {
             if (schLoading || !/^\d{4}-\d{2}-\d{2}$/.test(start)) return;
             if (start === schStart && !schDirty) return;
@@ -3946,6 +4143,7 @@
             }
             if (a === 'pdf') { saveBlob(makePdfFromCanvas(schRender({ coverage: false, permits: false })), 'orario_' + schStart + '.pdf'); return; }
             if (a === 'publish') return schPublish();
+            if (a === 'history') return schHistory();
             if (a === 'unpublish') {
                 if (!confirm('Ritirare l\'orario? I dipendenti non lo vedranno più.')) return;
                 const ok = await schPostVerified({ op: 'schedunpub', week: schStart }, async () => {
