@@ -502,6 +502,16 @@
         #schTable td.sch-tot { font-weight: 900; min-width: 64px; background: #f7f7f7; }
         #schTable td.sch-conf { outline: 3px solid #ff6600; outline-offset: -3px; }
         #schTable td.sch-conf.soft { outline-color: #ffc107; }
+        .dc-h { margin: 14px 0 6px; color: var(--unieuro-orange); text-transform: uppercase; }
+        .dc-t { width: 100%; border-collapse: collapse; font-size: .9rem; }
+        .dc-t th, .dc-t td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+        .dc-t th small { display: block; font-weight: 600; opacity: .8; }
+        .dc-t tr.ko td { background: #fff1f1; }
+        .dc-ok { color: #1e8e3e; } .dc-ko { color: #c00000; }
+        .dc-sum { padding: 10px 12px; border-radius: 10px; font-weight: 800; }
+        .dc-sum.ok { background: #f1f8f3; color: #1e6b33; } .dc-sum.ko { background: #fff1f1; color: #a00000; }
+        body.dark .dc-t tr.ko td { background: #3a1419; } body.dark .dc-sum.ok { background: #12301c; color: #b6ecc4; } body.dark .dc-sum.ko { background: #3a1419; color: #ffccd2; }
+        body.dark .dc-ok { color: #8fe0a6; } body.dark .dc-ko { color: #ff8a95; }
         #schTable td.sch-dup { outline: 3px solid #d00000; outline-offset: -3px; background: repeating-linear-gradient(45deg, rgba(208,0,0,.18) 0 6px, transparent 6px 12px); }
         #schTable .sch-sum td { background: #fff3c4; font-weight: 900; border-top: 2px solid #000; }
         #schTable .sch-sum td.sch-name { background: #ffe58a; }
@@ -1061,6 +1071,7 @@
                             <button type="button" class="btn btn-small btn-tool" data-sch="copy">Copia / Ripeti</button>
                             <button type="button" class="btn btn-small btn-tool" data-sch="tpl">Modelli</button>
                             <button type="button" class="btn btn-small btn-tool" data-sch="verify">Verifica permessi</button>
+                            <button type="button" class="btn btn-small btn-tool" data-sch="double" title="Controlla che chi è su due righe (es. Cassa e Deposito) non abbia la stessa mezza giornata su entrambe">Controlla doppi turni</button>
                             <button type="button" class="btn btn-small btn-tool" data-sch="month">Totale ore mese</button>
                             <button type="button" class="btn btn-small btn-del" data-sch="clear">Svuota</button>
                         </div>
@@ -1433,7 +1444,7 @@
     <div id="toast" class="toast" hidden></div>
 
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJu0rAu0CtY8BGygxwGrjGc4ZCMektNc0eqUchEoamr2OQWCy3pM3On8hiGI0ZhCjj/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz44PP7yx6gCXhXILcYtJ_V3S9KLllHntA0q3QyP7D-jifLrDBHwp5eGuaaHFa42gbs/exec";
 
         // Chiamata verso Google Script: prima via JSONP (tag script), se non va via fetch (piano B)
         function jsonpOnce(params, timeoutMs) {
@@ -4044,23 +4055,66 @@
         function schSameRows(label) { const k = schPersonKey(); return schAllStaff().map(s => s.label).filter(l => k[l] === k[label]); }
         function schSecOf(label) { const sec = schCfg.sections.find(s => s.staff.some(x => x.label === label)); return sec ? sec.name : ''; }
         function schSlotRange(v) { const m = /^(\d{1,2}):(\d{2})\/(\d{1,2}):(\d{2})$/.exec(String(v || '').trim()); if (!m) return null; const a = +m[1] * 60 + +m[2], b = +m[3] * 60 + +m[4]; return b > a ? [a, b] : null; }
-        // turni sovrapposti della stessa persona su righe diverse, giorno per giorno
-        function schOverlaps() {
-            const key = schPersonKey(), groups = {}, out = [], cells = new Set();
+        // stessa persona su più righe: ogni mezza giornata (mattina = 1ª fascia, pomeriggio = 2ª fascia) deve stare in UNA sola riga,
+        // e gli orari delle due righe non devono accavallarsi
+        const SCH_HALF = ['mattina', 'pomeriggio'];
+        function schGroups() {
+            const key = schPersonKey(), groups = {};
             schAllStaff().forEach(st => { (groups[key[st.label]] = groups[key[st.label]] || []).push(st.label); });
-            Object.values(groups).filter(g => g.length > 1).forEach(g => {
+            return Object.values(groups).filter(g => g.length > 1);
+        }
+        function schOverlaps() {
+            const out = [], cells = new Set();
+            schGroups().forEach(g => {
                 for (let d = 0; d < 7; d++) {
+                    const day = schDayName(d) + ' ' + schDmy(schDate(d));
+                    // 1) la stessa mezza giornata su due righe
+                    for (let s = 0; s < 2; s++) {
+                        const on = g.filter(l => schParse(schData.rows[l][d][s]) > 0);
+                        if (on.length > 1) {
+                            on.forEach(l => cells.add(l + '|' + d + '|' + s));
+                            out.push({ day: d, half: s, text: g.join(' e ') + ' sono la stessa persona: ' + day + (s === 0 ? ' la mattina' : ' il pomeriggio') + ' è sia ' + on.map(l => 'in ' + (schSecOf(l) || l) + ' (' + schData.rows[l][d][s].replace('/', '–') + ')').join(' sia ') });
+                        }
+                    }
+                    // 2) orari che si accavallano tra mattina di una riga e pomeriggio dell'altra
                     const iv = [];
                     g.forEach(l => [0, 1].forEach(s => { const r = schSlotRange(schData.rows[l][d][s]); if (r) iv.push({ l, s, a: r[0], b: r[1], v: schData.rows[l][d][s] }); }));
                     for (let i = 0; i < iv.length; i++) for (let j = i + 1; j < iv.length; j++) {
                         const x = iv[i], y = iv[j];
-                        if (x.l === y.l || x.a >= y.b || y.a >= x.b) continue;
+                        if (x.l === y.l || x.s === y.s || x.a >= y.b || y.a >= x.b) continue;
                         cells.add(x.l + '|' + d + '|' + x.s); cells.add(y.l + '|' + d + '|' + y.s);
-                        out.push({ day: d, text: g.join(' e ') + ' sono la stessa persona: ' + schDayName(d) + ' ' + schDmy(schDate(d)) + ' ha ' + x.v.replace('/', '–') + ' in ' + (schSecOf(x.l) || x.l) + ' e ' + y.v.replace('/', '–') + ' in ' + (schSecOf(y.l) || y.l) });
+                        out.push({ day: d, text: g.join(' e ') + ' sono la stessa persona: ' + day + ' gli orari si accavallano: ' + x.v.replace('/', '–') + ' in ' + (schSecOf(x.l) || x.l) + ' e ' + y.v.replace('/', '–') + ' in ' + (schSecOf(y.l) || y.l) });
                     }
                 }
             });
             return { list: out, cells };
+        }
+        // pulsante "Controlla doppi turni": riepilogo giorno per giorno
+        function schDoubleCheck() {
+            const groups = schGroups(), ov = schOverlaps();
+            drawSchedule();
+            if (!groups.length) {
+                showModal({ title: 'Controlla doppi turni', okText: 'Chiudi', cancelText: 'Indietro',
+                    body: '<p>Non ci sono persone su più righe in questo orario.</p><p class="muted">Una riga è considerata la stessa persona di un\'altra se in ⚙ Impostazioni hanno lo stesso nome del sistema (es. <b>VITALIANO = ZUMBO VITALIANO</b> e <b>VITALIANO DEP = ZUMBO VITALIANO</b>), oppure se si chiama come l\'altra più una parola (es. "VITALIANO DEP").</p>' });
+                return;
+            }
+            const half = (l, d, s) => { const v = schData.rows[l][d][s]; return schParse(v) > 0 ? v.replace('/', '–') : ''; };
+            let body = '';
+            groups.forEach(g => {
+                body += '<h4 class="dc-h">' + g.map(esc).join(' + ') + '</h4><table class="dc-t"><thead><tr><th>Giorno</th>' + g.map(l => '<th>' + esc(schSecOf(l) || l) + '<small>' + esc(l) + '</small></th>').join('') + '<th>Esito</th></tr></thead><tbody>';
+                for (let d = 0; d < 7; d++) {
+                    const bad = ov.list.filter(o => o.day === d && o.text.indexOf(g.join(' e ')) === 0);
+                    const cellTxt = l => { const m = half(l, d, 0), p = half(l, d, 1); return [m ? 'mattina ' + m : '', p ? 'pomeriggio ' + p : ''].filter(Boolean).join('<br>') || '<span class="muted">—</span>'; };
+                    const works = g.some(l => half(l, d, 0) || half(l, d, 1));
+                    const res = bad.length ? '<b class="dc-ko">✗ ' + (bad.some(o => o.half !== undefined) ? 'stessa mezza giornata su due righe' : 'orari che si accavallano') + '</b>' : works ? '<b class="dc-ok">✓ OK</b>' : '<span class="muted">riposo</span>';
+                    body += '<tr class="' + (bad.length ? 'ko' : '') + '"><td><b>' + schDayName(d) + '</b><br><small>' + schDmy(schDate(d)) + '</small></td>' + g.map(l => '<td>' + cellTxt(l) + '</td>').join('') + '<td>' + res + '</td></tr>';
+                }
+                body += '</tbody></table>';
+            });
+            const nBad = new Set(ov.list.map(o => o.day)).size;
+            body = '<p class="dc-sum ' + (ov.list.length ? 'ko' : 'ok') + '">' + (ov.list.length ? '⚠ Da correggere: ' + nBad + (nBad === 1 ? ' giorno' : ' giorni') + '. Ogni mezza giornata deve stare in una sola riga (le celle sbagliate sono cerchiate in rosso nella tabella).' : '✓ Tutto a posto: nessuna mezza giornata è su due righe.') + '</p>' + body;
+            $('modal').classList.add('wide');
+            showModal({ title: 'Controlla doppi turni', body, okText: 'Chiudi', cancelText: 'Indietro' }).then(() => $('modal').classList.remove('wide'));
         }
         function schCover(d) {
             const p = schCfg.afterStart, key = schPersonKey(), seen = new Set();
@@ -4382,7 +4436,7 @@
             let i = '';
             if (conflicts.length || lacking.length || ovl.list.length) {
                 i += '<div class="sch-box"><h3>⚠ Da controllare</h3><ul>';
-                ovl.list.forEach(c => { i += '<li class="bad">Turni sovrapposti: ' + esc(c.text) + '</li>'; });
+                ovl.list.forEach(c => { i += '<li class="bad">Doppio turno: ' + esc(c.text) + '</li>'; });
                 conflicts.forEach(c => { i += '<li class="warn">' + esc(c.who) + ' lavora ' + esc(c.day) + ' ma ha: ' + esc(c.what) + '</li>'; });
                 lacking.forEach(c => { i += '<li class="bad">Copertura insufficiente: ' + esc(c) + '</li>'; });
                 i += '</ul></div>';
@@ -4454,6 +4508,7 @@
             if (a === 'pdf') { saveBlob(makePdfFromCanvas(schRender({ coverage: false, permits: false })), 'orario_' + schStart + '.pdf'); return; }
             if (a === 'publish') return schPublish();
             if (a === 'history') return schHistory();
+            if (a === 'double') return schDoubleCheck();
             if (a === 'unpublish') {
                 if (!confirm('Ritirare l\'orario? I dipendenti non lo vedranno più.')) return;
                 const ok = await schPostVerified({ op: 'schedunpub', week: schStart }, async () => {
