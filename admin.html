@@ -768,6 +768,7 @@
         .sch-list { font-size: 0.85rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-top: 8px; max-height: 160px; overflow: auto; }
         @media (max-width: 700px) { .sch-grp { width: 100%; } }
         /* ---- Presenze e ore svolte ---- */
+        .sch-tot small.sch-part { display: block; font-size: .68rem; font-weight: 600; color: #6b7685; line-height: 1; }
         .sch-switch { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; max-width: 760px; }
         .ore-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
         .ore-chip { border: 1px solid #c9d3e3; background: #f4f6fa; color: #5b6573; border-radius: 10px; padding: 5px 8px; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; line-height: 1.15; text-align: center; min-width: 52px; }
@@ -1556,7 +1557,7 @@
     <div id="toast" class="toast" hidden></div>
 
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxwpJL5uqAVqELqS4qebQbYolLq3nwBp-6M8rQBEEeBN-YZ4IXDsp5gHvzV4R1YzokO/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby_qQoKaR5l9aKl5-42Irkye6iAMNyY1zjjY7bVzNbLLiogTyA38ggrtZ_slakZANbO/exec";
 
         // Chiamata verso Google Script: prima via JSONP (tag script), se non va via fetch (piano B)
         function jsonpOnce(params, timeoutMs) {
@@ -4203,6 +4204,9 @@
         function schDayName(i) { return ['DOMENICA', 'LUNEDÌ', 'MARTEDÌ', 'MERCOLEDÌ', 'GIOVEDÌ', 'VENERDÌ', 'SABATO'][schDate(i).getDay()]; }
         function schDmy(d) { return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear(); }
         function schAllStaff() { const o = []; schCfg.sections.forEach(s => s.staff.forEach(x => o.push(x))); return o; }
+        // nome mostrato in tabella (la stessa persona può avere lo stesso nome in due sezioni, es. VITALIANO in Deposito e in Cassa)
+        function schName(label) { const st = schCfg && schAllStaff().find(x => x.label === label); return st ? (st.name || st.label) : label; }
+        function schNameSec(label) { const n = schName(label); return schAllStaff().filter(x => (x.name || x.label) === n).length > 1 ? n + ' (' + schSecOf(label) + ')' : n; }
         function schEnsure() {
             if (!schData || typeof schData !== 'object') schData = {};
             if (!schData.rows || typeof schData.rows !== 'object') schData.rows = {};
@@ -4220,6 +4224,9 @@
         function schPersonKey() {
             const staff = schAllStaff(), key = {};
             staff.forEach(st => { key[st.label] = st.emp ? 'E:' + st.emp : ''; });
+            // stesso nome in tabella = stessa persona
+            staff.forEach(st => { if (key[st.label]) return; const tw = staff.find(o => o !== st && (o.name || o.label) === (st.name || st.label) && key[o.label]); if (tw) key[st.label] = key[tw.label]; });
+            staff.forEach(st => { if (key[st.label]) return; if (staff.some(o => o !== st && (o.name || o.label) === (st.name || st.label))) key[st.label] = 'N:' + (st.name || st.label); });
             staff.forEach(st => {
                 if (key[st.label]) return;
                 const base = staff.find(o => o !== st && st.label.indexOf(o.label + ' ') === 0 && /^[A-ZÀ-Ü]{2,}$/i.test(st.label.slice(o.label.length + 1).trim()));
@@ -4239,6 +4246,7 @@
             schAllStaff().forEach(st => { (groups[key[st.label]] = groups[key[st.label]] || []).push(st.label); });
             return Object.values(groups).filter(g => g.length > 1);
         }
+        function schGroupWho(g) { const n = [...new Set(g.map(schName))]; return n.length === 1 ? n[0] + ' (su ' + g.length + ' righe)' : n.join(' e ') + ' sono la stessa persona'; }
         function schOverlaps() {
             const out = [], cells = new Set();
             schGroups().forEach(g => {
@@ -4249,7 +4257,7 @@
                         const on = g.filter(l => schParse(schData.rows[l][d][s]) > 0);
                         if (on.length > 1) {
                             on.forEach(l => cells.add(l + '|' + d + '|' + s));
-                            out.push({ day: d, half: s, text: g.join(' e ') + ' sono la stessa persona: ' + day + (s === 0 ? ' la mattina' : ' il pomeriggio') + ' è sia ' + on.map(l => 'in ' + (schSecOf(l) || l) + ' (' + schData.rows[l][d][s].replace('/', '–') + ')').join(' sia ') });
+                            out.push({ g: g.join('|'), day: d, half: s, text: schGroupWho(g) + ': ' + day + (s === 0 ? ' la mattina' : ' il pomeriggio') + ' è sia ' + on.map(l => 'in ' + (schSecOf(l) || l) + ' (' + schData.rows[l][d][s].replace('/', '–') + ')').join(' sia ') });
                         }
                     }
                     // 2) orari che si accavallano tra mattina di una riga e pomeriggio dell'altra
@@ -4259,7 +4267,7 @@
                         const x = iv[i], y = iv[j];
                         if (x.l === y.l || x.s === y.s || x.a >= y.b || y.a >= x.b) continue;
                         cells.add(x.l + '|' + d + '|' + x.s); cells.add(y.l + '|' + d + '|' + y.s);
-                        out.push({ day: d, text: g.join(' e ') + ' sono la stessa persona: ' + day + ' gli orari si accavallano: ' + x.v.replace('/', '–') + ' in ' + (schSecOf(x.l) || x.l) + ' e ' + y.v.replace('/', '–') + ' in ' + (schSecOf(y.l) || y.l) });
+                        out.push({ g: g.join('|'), day: d, text: schGroupWho(g) + ': ' + day + ' gli orari si accavallano: ' + x.v.replace('/', '–') + ' in ' + (schSecOf(x.l) || x.l) + ' e ' + y.v.replace('/', '–') + ' in ' + (schSecOf(y.l) || y.l) });
                     }
                 }
             });
@@ -4271,15 +4279,15 @@
             drawSchedule();
             if (!groups.length) {
                 showModal({ title: 'Controlla doppi turni', okText: 'Chiudi', cancelText: 'Indietro',
-                    body: '<p>Non ci sono persone su più righe in questo orario.</p><p class="muted">Una riga è considerata la stessa persona di un\'altra se in ⚙ Impostazioni hanno lo stesso nome del sistema (es. <b>VITALIANO = ZUMBO VITALIANO</b> e <b>VITALIANO DEP = ZUMBO VITALIANO</b>), oppure se si chiama come l\'altra più una parola (es. "VITALIANO DEP").</p>' });
+                    body: '<p>Non ci sono persone su più righe in questo orario.</p><p class="muted">Due righe sono la stessa persona se in ⚙ Impostazioni hanno lo stesso nome (es. <b>VITALIANO = ZUMBO VITALIANO</b> sia sotto # DEPOSITO sia sotto # CASSA).</p>' });
                 return;
             }
             const half = (l, d, s) => { const v = schData.rows[l][d][s]; return schParse(v) > 0 ? v.replace('/', '–') : ''; };
             let body = '';
             groups.forEach(g => {
-                body += '<h4 class="dc-h">' + g.map(esc).join(' + ') + '</h4><table class="dc-t"><thead><tr><th>Giorno</th>' + g.map(l => '<th>' + esc(schSecOf(l) || l) + '<small>' + esc(l) + '</small></th>').join('') + '<th>Esito</th></tr></thead><tbody>';
+                body += '<h4 class="dc-h">' + [...new Set(g.map(schName))].map(esc).join(' + ') + '</h4><table class="dc-t"><thead><tr><th>Giorno</th>' + g.map(l => '<th>' + esc(schSecOf(l) || l) + '<small>' + esc(schName(l)) + '</small></th>').join('') + '<th>Esito</th></tr></thead><tbody>';
                 for (let d = 0; d < 7; d++) {
-                    const bad = ov.list.filter(o => o.day === d && o.text.indexOf(g.join(' e ')) === 0);
+                    const bad = ov.list.filter(o => o.day === d && o.g === g.join('|'));
                     const cellTxt = l => { const m = half(l, d, 0), p = half(l, d, 1); return [m ? 'mattina ' + m : '', p ? 'pomeriggio ' + p : ''].filter(Boolean).join('<br>') || '<span class="muted">—</span>'; };
                     const works = g.some(l => half(l, d, 0) || half(l, d, 1));
                     const res = bad.length ? '<b class="dc-ko">✗ ' + (bad.some(o => o.half !== undefined) ? 'stessa mezza giornata su due righe' : 'orari che si accavallano') + '</b>' : works ? '<b class="dc-ok">✓ OK</b>' : '<span class="muted">riposo</span>';
@@ -4299,7 +4307,7 @@
         }
         // Collega il nome usato nelle richieste (es. "ROSATO DOMENICO") alla riga della tabella (es. "DOMENICO R.")
         function schLabelMap() {
-            const staff = schAllStaff(), map = {};
+            const staff = schAllStaff(), map = {}, pk = schPersonKey();
             const byEmp = {}; staff.forEach(st => { if (st.emp && !byEmp[st.emp]) byEmp[st.emp] = st.label; });
             const tok = x => String(x).toUpperCase().split(/\s+/).filter(Boolean);
             const names = new Set(requests.map(r => r.name)); employees.forEach(e => names.add(e.name));
@@ -4308,10 +4316,10 @@
                 // riga senza "= NOME NEL SISTEMA": provo a riconoscerla dal nome breve
                 const nt = tok(name); let best = null, bestN = 0, tie = false;
                 staff.filter(st => !st.emp).forEach(st => {
-                    const lt = tok(st.label);
+                    const lt = tok(st.name || st.label);
                     const ok = lt.length && lt.every(t => nt.some(n => n === t || (t.endsWith('.') && t.length > 1 && n.indexOf(t.slice(0, -1)) === 0)));
                     if (!ok) return;
-                    if (lt.length > bestN) { best = st.label; bestN = lt.length; tie = false; } else if (lt.length === bestN) tie = true;
+                    if (lt.length > bestN) { best = st.label; bestN = lt.length; tie = false; } else if (lt.length === bestN && pk[st.label] !== pk[best]) tie = true;
                 });
                 if (best && !tie) map[name] = best;
             });
@@ -4350,7 +4358,7 @@
                 const rowsOf = schSameRows(label0);           // la stessa persona può essere su più righe (es. Cassa e Deposito)
                 for (let d = 0; d < 7; d++) {
                     const iso = schIso(d); if (iso < r.startDate || iso > r.endDate) continue;
-                    if (r.type === 'Permesso' && r.slot !== 'Mattina' && r.slot !== 'Pomeriggio') { skipped.push(label0 + ' ' + schDmy(schDate(d)) + ': mezza giornata senza mattina/pomeriggio'); continue; }
+                    if (r.type === 'Permesso' && r.slot !== 'Mattina' && r.slot !== 'Pomeriggio') { skipped.push(schName(label0) + ' ' + schDmy(schDate(d)) + ': mezza giornata senza mattina/pomeriggio'); continue; }
                     const si = r.slot === 'Mattina' ? 0 : 1;
                     // mezza giornata: va nella riga dove quella fascia è di lavoro (se nessuna, nella riga principale)
                     let targets = rowsOf;
@@ -4538,9 +4546,11 @@
         }
 
         /* ---------- tabella editor ---------- */
-        function schOpts(sel) {
+        // mattina = orari che iniziano prima delle 13:00; pomeriggio = dalle 13:00. Riposo, ferie, malattia, permesso, libero: in tutte e due
+        function schHalfOf(v) { const r = schSlotRange(v); return r ? (r[0] < 13 * 60 ? 0 : 1) : -1; }
+        function schOpts(sel, slot) {
             let h = '';
-            const vals = schCfg.legend.map(l => l.v);
+            const vals = schCfg.legend.map(l => l.v).filter(v => slot === undefined || v === REST || schHalfOf(v) < 0 || schHalfOf(v) === slot);
             if (vals.indexOf(sel) < 0) vals.push(sel);
             vals.forEach(v => { h += '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(schLabel(v)) + '</option>'; });
             return h;
@@ -4573,24 +4583,28 @@
                 sec.staff.forEach(stf => {
                     const row = schData.rows[stf.label];
                     let tot = 0;
-                    h += '<tr><td class="sch-name' + (schFlag && permLabels.has(stf.label) ? ' flag' : '') + '">' + esc(stf.label) + '</td>';
+                    h += '<tr><td class="sch-name' + (schFlag && permLabels.has(stf.label) ? ' flag' : '') + '">' + esc(schName(stf.label)) + '</td>';
                     for (let d = 0; d < 7; d++) {
                         const abs = schConflict(lmap, stf.label, d);
                         let cls = '', ttl = '';
                         if (abs) {
                             cls = ' sch-conf' + (abs.status === 'In attesa' ? ' soft' : '');
                             ttl = typeFull(abs) + ' (' + abs.status + ')';
-                            conflicts.push({ who: stf.label, day: schDayName(d) + ' ' + schDmy(schDate(d)), what: ttl });
+                            conflicts.push({ who: schNameSec(stf.label), day: schDayName(d) + ' ' + schDmy(schDate(d)), what: ttl });
                         }
                         const hrs = schHours(stf.label, d); tot += hrs; dayTot[d] += hrs;
                         for (let s = 0; s < 2; s++) {
                             const dup = ovl.cells.has(stf.label + '|' + d + '|' + s);
-                            h += '<td class="' + (cls + (dup ? ' sch-dup' : '') + (s === 0 ? ' dsep' : '')).trim() + '" title="' + esc(dup ? 'Turno sovrapposto con l\'altra riga della stessa persona' : ttl) + '"><select data-l="' + esc(stf.label) + '" data-d="' + d + '" data-s="' + s + '" style="background:' + schColor(row[d][s]) + (schLabel(row[d][s]).length > 11 ? ';font-size:0.64rem' : '') + '">' + schOpts(row[d][s]) + '</select></td>';
+                            h += '<td class="' + (cls + (dup ? ' sch-dup' : '') + (s === 0 ? ' dsep' : '')).trim() + '" title="' + esc(dup ? 'Turno sovrapposto con l\'altra riga della stessa persona' : ttl) + '"><select data-l="' + esc(stf.label) + '" data-d="' + d + '" data-s="' + s + '" style="background:' + schColor(row[d][s]) + (schLabel(row[d][s]).length > 11 ? ';font-size:0.64rem' : '') + '">' + schOpts(row[d][s], s) + '</select></td>';
                         }
                         h += '<td class="sch-h">' + fmtH(hrs) + '</td>';
                     }
                     grand += tot;
-                    h += '<td class="sch-tot dsep">' + fmtH(tot) + '</td></tr>';
+                    const same = schSameRows(stf.label);
+                    if (same.length > 1) {
+                        let pt = 0; same.forEach(l => { for (let d = 0; d < 7; d++) pt += schHours(l, d); });
+                        h += '<td class="sch-tot dsep" title="Ore totali di ' + esc(schName(stf.label)) + ' su tutte le sue righe">' + fmtH(pt) + '<small class="sch-part">qui ' + fmtH(tot) + '</small></td></tr>';
+                    } else h += '<td class="sch-tot dsep">' + fmtH(tot) + '</td></tr>';
                 });
             });
             h += '<tr class="sch-sum"><td class="sch-name">TOTALE ORE</td>';
@@ -4622,8 +4636,8 @@
             if (!perms.length && !schData.permits.length) i += '<p>Nessuna richiesta in questa settimana.</p>';
             else {
                 i += '<ul>';
-                perms.forEach(p => { i += '<li><b>' + esc(p.label) + '</b> — ' + esc(p.type) + ' dal ' + fmtDate(p.from) + ' al ' + fmtDate(p.to) + ' <span style="color:#666">(' + esc(p.status) + ')</span></li>'; });
-                schData.permits.forEach((p, k) => { i += '<li><b>' + esc(p.label) + '</b> — ' + esc(p.note || 'Permesso') + ' ' + esc(p.date || '') + ' <button type="button" class="btn btn-small btn-del" style="padding:2px 8px" data-sch="delperm" data-k="' + k + '">×</button></li>'; });
+                perms.forEach(p => { i += '<li><b>' + esc(schName(p.label)) + '</b> — ' + esc(p.type) + ' dal ' + fmtDate(p.from) + ' al ' + fmtDate(p.to) + ' <span style="color:#666">(' + esc(p.status) + ')</span></li>'; });
+                schData.permits.forEach((p, k) => { i += '<li><b>' + esc(schName(p.label)) + '</b> — ' + esc(p.note || 'Permesso') + ' ' + esc(p.date || '') + ' <button type="button" class="btn btn-small btn-del" style="padding:2px 8px" data-sch="delperm" data-k="' + k + '">×</button></li>'; });
                 i += '</ul>';
             }
             i += '<div class="toolbar" style="margin-top:8px"><button type="button" class="btn btn-small btn-del" data-sch="addperm">+ Aggiungi permesso manuale</button></div></div>';
@@ -4700,7 +4714,7 @@
             const labels = schAllStaff().map(s => s.label);
             const r = await showModal({
                 title: 'Aggiungi permesso manuale',
-                body: '<div class="form-group"><label>Persona</label><select id="apL">' + labels.map(l => '<option>' + esc(l) + '</option>').join('') + '</select></div>' +
+                body: '<div class="form-group"><label>Persona</label><select id="apL">' + labels.map(l => '<option value="' + esc(l) + '">' + esc(schNameSec(l)) + '</option>').join('') + '</select></div>' +
                       '<div class="form-group"><label>Giorno / orario</label><input type="text" id="apD" placeholder="es. 20/01 dalle 10 alle 12"></div>' +
                       '<div class="form-group"><label>Nota (opzionale)</label><input type="text" id="apN" placeholder="Permesso"></div>',
                 okText: 'Aggiungi',
@@ -4717,7 +4731,8 @@
             schCfg.legend.forEach(l => { if (l.label) legend[l.v] = l.label; });
             const multi = {};
             Object.keys(who).forEach(n => { const rows = schSameRows(who[n]); if (rows.length > 1) multi[n] = rows; });
-            return JSON.stringify({ rows: schCloneRows(schData.rows), who, multi, legend, hrs: !!hrs });
+            const names = {}; schAllStaff().forEach(st => { if (st.name) names[st.label] = st.name; });
+            return JSON.stringify({ rows: schCloneRows(schData.rows), who, multi, names, legend, hrs: !!hrs });
         }
 
         /* ---------- Modelli di orario ---------- */
@@ -4872,12 +4887,12 @@
 
         /* ---------- impostazioni ---------- */
         async function schSettings() {
-            const staffTxt = schCfg.sections.map(s => '# ' + s.name + '\n' + s.staff.map(x => x.label + (x.emp ? ' = ' + x.emp : '')).join('\n')).join('\n\n');
+            const staffTxt = schCfg.sections.map(s => '# ' + s.name + '\n' + s.staff.map(x => (x.name || x.label) + (x.emp ? ' = ' + x.emp : '')).join('\n')).join('\n\n');
             const lgRow = l => '<div class="sch-lg-row"><input class="lg-v" value="' + esc(l.v) + '" placeholder="09:00/13:00"><input type="color" class="lg-c" value="' + esc(l.color) + '"><input class="lg-l" value="' + esc(l.label || '') + '" placeholder="testo mostrato (facoltativo)"><button type="button" class="btn btn-del lg-x">×</button></div>';
             const res = showModal({
                 title: 'Impostazioni orario',
                 body: '<div class="form-group"><label>Persone e sezioni</label>' +
-                      '<p class="hint-left">Una sezione per riga che inizia con <b>#</b>; sotto, una persona per riga: <b>NOME BREVE = NOME NEL SISTEMA</b> (serve per avvisare se lavora quando è in ferie/permesso).</p>' +
+                      '<p class="hint-left">Una sezione per riga che inizia con <b>#</b>; sotto, una persona per riga: <b>NOME BREVE = NOME NEL SISTEMA</b> (serve per avvisare se lavora quando è in ferie/permesso).<br>Se una persona lavora in <b>due sezioni</b> (es. mezza giornata in Cassa e mezza in Deposito), scrivila con <b>lo stesso nome</b> in tutte e due: es. <b>VITALIANO = ZUMBO VITALIANO</b> sotto # DEPOSITO e sotto # CASSA. Le ore vengono sommate in un\'unica persona.</p>' +
                       '<textarea class="sch-ta" id="stTxt">' + esc(staffTxt) + '</textarea></div>' +
                       '<div class="form-group"><label>Controllo copertura: minimo persone</label><input type="number" min="0" id="stMin" value="' + schCfg.minPeople + '"></div>' +
                       '<div class="form-group"><label>…che nel pomeriggio iniziano alle</label><input type="text" id="stAft" value="' + esc(schCfg.afterStart) + '"></div>' +
@@ -4890,7 +4905,7 @@
                 }),
                 validate: v => {
                     if (isNaN(v.min) || v.min < 0) return 'Minimo persone non valido.';
-                    if (!parseStaff(v.txt)) return 'Controlla l\'elenco persone: serve almeno una sezione (#) con persone, senza nomi ripetuti.';
+                    if (!parseStaff(v.txt)) return 'Controlla l\'elenco persone: serve almeno una sezione (#) con persone, senza lo stesso nome due volte nella stessa sezione.';
                     if (!v.legend.length) return 'Serve almeno un orario.';
                     if (!v.legend.some(l => l.v === REST)) return 'Deve esistere l\'orario di riposo ' + REST + '.';
                     return '';
@@ -4913,20 +4928,37 @@
             });
             toast(ok ? 'Impostazioni salvate.' : 'Salvataggio impostazioni non confermato.');
         }
+        /* Ogni riga ha una chiave interna (dove sono salvati gli orari) e un nome mostrato.
+           Di solito coincidono; se lo stesso nome è in due sezioni, la seconda riga riceve una chiave diversa
+           (riusando quella che aveva prima, es. "VITALIANO DEP", così gli orari già fatti non si perdono). */
         function parseStaff(txt) {
-            const secs = []; let cur = null; const seen = new Set();
-            const old = {}; (schCfg ? schAllStaff() : []).forEach(x => { old[x.label] = x.emp; });
+            const secs = []; let cur = null;
             const lines = String(txt).split('\n').map(x => x.trim()).filter(x => x);
             for (const ln of lines) {
-                if (ln[0] === '#') { cur = { name: ln.replace(/^#+\s*/, '').toUpperCase(), staff: [] }; if (!cur.name) return null; secs.push(cur); continue; }
+                if (ln[0] === '#') { cur = { name: ln.replace(/^#+\s*/, '').replace(/\s+/g, ' ').toUpperCase(), staff: [] }; if (!cur.name) return null; secs.push(cur); continue; }
                 if (!cur) return null;
                 const k = ln.indexOf('=');
-                const label = (k < 0 ? ln : ln.slice(0, k)).trim().toUpperCase();
-                const emp = k < 0 ? '' : ln.slice(k + 1).trim().toUpperCase();
-                if (!label || seen.has(label)) return null;
-                seen.add(label); cur.staff.push({ label, emp });
+                const show = (k < 0 ? ln : ln.slice(0, k)).replace(/\s+/g, ' ').trim().toUpperCase();
+                const emp = k < 0 ? '' : ln.slice(k + 1).replace(/\s+/g, ' ').trim().toUpperCase();
+                if (!show || cur.staff.some(x => x.show === show)) return null;
+                cur.staff.push({ show, emp });
             }
-            return secs.length && secs.every(s => s.staff.length) ? secs : null;
+            if (!secs.length || !secs.every(s => s.staff.length)) return null;
+            const oldSecs = schCfg ? schCfg.sections : [], used = new Set();
+            const all = []; secs.forEach(s => s.staff.forEach(x => all.push({ x, sec: s.name })));
+            const dupName = n => all.filter(a => a.x.show === n).length > 1;
+            // 1) chiave uguale al nome, se il nome è unico o se quella riga aveva già quel nome in quella sezione
+            all.forEach(a => { const was = (oldSecs.find(o => o.name === a.sec) || { staff: [] }).staff.find(o => o.label === a.x.show);
+                if ((!dupName(a.x.show) || was) && !used.has(a.x.show)) { a.key = a.x.show; used.add(a.key); } });
+            // 2) riuso la vecchia chiave della stessa sezione (stesso nome mostrato, stesso nome nel sistema, o "NOME + parola")
+            all.forEach(a => { if (a.key) return;
+                const os = (oldSecs.find(o => o.name === a.sec) || { staff: [] }).staff.filter(o => !used.has(o.label));
+                const hit = os.find(o => (o.name || o.label) === a.x.show) || (a.x.emp && os.find(o => o.emp === a.x.emp)) || os.find(o => o.label.indexOf(a.x.show + ' ') === 0);
+                if (hit) { a.key = hit.label; used.add(a.key); } });
+            // 3) altrimenti il nome, o nome + sezione
+            all.forEach(a => { if (a.key) return; let k = used.has(a.x.show) ? a.x.show + ' · ' + a.sec : a.x.show, n = 2; while (used.has(k)) k = a.x.show + ' · ' + a.sec + ' ' + n++; a.key = k; used.add(k); });
+            all.forEach(a => { const o = { label: a.key, emp: a.x.emp }; if (a.key !== a.x.show) o.name = a.x.show; a.x.out = o; });
+            return secs.map(s => ({ name: s.name, staff: s.staff.map(x => x.out) }));
         }
 
         /* ---------- totale ore mensile (corretto: somma solo i giorni del mese) ---------- */
@@ -4961,7 +4993,12 @@
             }
             let body = '<p class="hint-left">' + MESI[mo - 1] + ' ' + y + ' — settimane considerate: ' + used + '</p><div class="table-responsive"><table><thead><tr><th>Persona</th><th>Ore totali</th></tr></thead><tbody>';
             let all = 0;
-            schAllStaff().forEach(st => { const t = totals[st.label] || 0; all += t; body += '<tr><td>' + esc(st.label) + '</td><td><b>' + fmtH(t) + '</b></td></tr>'; });
+            const pk = schPersonKey(), done = new Set();
+            schAllStaff().forEach(st => {
+                if (done.has(pk[st.label])) return; done.add(pk[st.label]);
+                const same = schAllStaff().filter(o => pk[o.label] === pk[st.label]), t = same.reduce((a, o) => a + (totals[o.label] || 0), 0); all += t;
+                body += '<tr><td>' + esc(schName(st.label)) + (same.length > 1 ? '<small style="display:block;color:#6b7685">' + same.map(o => esc(schSecOf(o.label)) + ' ' + fmtH(totals[o.label] || 0)).join(' + ') + '</small>' : '') + '</td><td><b>' + fmtH(t) + '</b></td></tr>';
+            });
             body += '<tr><td><b>TOTALE</b></td><td><b>' + fmtH(all) + '</b></td></tr></tbody></table></div>';
             await showModal({ title: 'Totale ore', body, okText: 'Chiudi' });
         }
@@ -4974,8 +5011,8 @@
             const perms = opt.permits ? schWeekPermits(true) : [];
             const lines = [];
             if (opt.permits) {
-                perms.forEach(p => lines.push(p.label + ' — ' + p.type + ' dal ' + fmtDate(p.from) + ' al ' + fmtDate(p.to)));
-                schData.permits.forEach(p => lines.push(p.label + ' — ' + (p.note || 'Permesso') + ' ' + (p.date || '')));
+                perms.forEach(p => lines.push(schName(p.label) + ' — ' + p.type + ' dal ' + fmtDate(p.from) + ' al ' + fmtDate(p.to)));
+                schData.permits.forEach(p => lines.push(schName(p.label) + ' — ' + (p.note || 'Permesso') + ' ' + (p.date || '')));
             }
             let H = M + headH + thH + 44;
             schCfg.sections.forEach(s => { H += secH + s.staff.length * rowH; });
@@ -5027,7 +5064,7 @@
                 y += secH; secY.push(y);
                 sec.staff.forEach(st => {
                     const row = schData.rows[st.label]; let tot = 0; rowY.push(y);
-                    box(M, y, nameW, rowH, '#f0f0f0'); txt(st.label, M, y, nameW, rowH, { size: 15, align: 'left' });
+                    box(M, y, nameW, rowH, '#f0f0f0'); txt(schName(st.label), M, y, nameW, rowH, { size: 15, align: 'left' });
                     for (let d = 0; d < 7; d++) {
                         const dx = M + nameW + d * dayW, hh = schHours(st.label, d); tot += hh; dayTot[d] += hh;
                         for (let s = 0; s < 2; s++) {
@@ -5036,7 +5073,13 @@
                         }
                         if (hrs) { box(dx + slotW * 2, y, oreW, rowH, '#fff'); txt(fmtH(hh), dx + slotW * 2, y, oreW, rowH, { size: 14 }); }
                     }
-                    if (hrs) { box(M + nameW + dayW * 7, y, totW, rowH, '#f7f7f7'); txt(fmtH(tot), M + nameW + dayW * 7, y, totW, rowH, { size: 16 }); }
+                    if (hrs) {
+                        const same = schSameRows(st.label); let pt = tot;
+                        if (same.length > 1) { pt = 0; same.forEach(l => { for (let d = 0; d < 7; d++) pt += schHours(l, d); }); }
+                        box(M + nameW + dayW * 7, y, totW, rowH, '#f7f7f7');
+                        if (same.length > 1) { txt(fmtH(pt), M + nameW + dayW * 7, y - 6, totW, rowH, { size: 16 }); txt('qui ' + fmtH(tot), M + nameW + dayW * 7, y + 9, totW, rowH, { size: 10, bold: false, color: '#555' }); }
+                        else txt(fmtH(tot), M + nameW + dayW * 7, y, totW, rowH, { size: 16 });
+                    }
                     grand += tot;
                     y += rowH;
                 });
@@ -5131,7 +5174,7 @@
             schEnsure();
             const conflicts = [], pmap = schLabelMap(); schAllStaff().forEach(st => { for (let d = 0; d < 7; d++) {
                 const abs = schConflict(pmap, st.label, d);
-                if (abs) conflicts.push(st.label + ' · ' + schDayName(d) + ' ' + schDmy(schDate(d)) + ' (' + typeFull(abs) + ', ' + abs.status + ')');
+                if (abs) conflicts.push(schNameSec(st.label) + ' · ' + schDayName(d) + ' ' + schDmy(schDate(d)) + ' (' + typeFull(abs) + ', ' + abs.status + ')');
             } });
             const lacking = []; for (let d = 0; d < 7; d++) if (!schNoCheck(d) && schCover(d) < schCfg.minPeople) lacking.push(schDayName(d) + ' ' + schDmy(schDate(d)));
             const ovlP = schOverlaps().list;
@@ -5213,7 +5256,7 @@
             return groups.map(g => {
                 const labels = g.map(st => st.label), emp = (g.find(st => st.emp) || {}).emp;
                 const cand = [...new Set(labels.flatMap(l => inv[l] || []))];
-                const name = emp || (cand.length === 1 ? cand[0] : labels[0]);
+                const name = emp || (cand.length === 1 ? cand[0] : schName(labels[0]));
                 const slots = [], other = new Set();
                 labels.forEach(l => [0, 1].forEach(s => {
                     const v = data && data.rows && data.rows[l] && data.rows[l][d] ? data.rows[l][d][s] : '';
@@ -5224,7 +5267,7 @@
                 const plan = slots.map(x => x.v.replace('/', '–') + (labels.length > 1 ? ' (' + (schSecOf(x.l) || x.l) + ')' : '')).join(' · ') || [...other].join(' / ') || 'Riposo';
                 const reqs = requests.filter(r => r.status === 'Approvato' && r.startDate <= iso && r.endDate >= iso && (r.name === name || labels.indexOf(map[r.name]) >= 0));
                 const full = reqs.find(r => r.type !== 'Permesso');
-                const p = { name, rows: labels.join(' + '), plan, prev, reqs: reqs.map(r => typeLabel(r.type) + (r.slot ? ' (' + r.slot.toLowerCase() + ')' : '')), done: prev, esito: prev > 0 ? 'Svolto' : 'Riposo', nota: '' };
+                const p = { name, rows: labels.length > 1 ? schName(labels[0]) + ' · ' + labels.map(l => schSecOf(l)).join(' + ') : schName(labels[0]), plan, prev, reqs: reqs.map(r => typeLabel(r.type) + (r.slot ? ' (' + r.slot.toLowerCase() + ')' : '')), done: prev, esito: prev > 0 ? 'Svolto' : 'Riposo', nota: '' };
                 if (full && prev > 0) { p.esito = 'Assente'; p.done = 0; p.nota = typeLabel(full.type); }
                 return p;
             });
