@@ -767,6 +767,53 @@
         .sch-mode input { width: 18px; height: 18px; margin: 0; flex: none; }
         .sch-list { font-size: 0.85rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-top: 8px; max-height: 160px; overflow: auto; }
         @media (max-width: 700px) { .sch-grp { width: 100%; } }
+        /* ---- Presenze e ore svolte ---- */
+        .sch-switch { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; max-width: 760px; }
+        .ore-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+        .ore-chip { border: 1px solid #c9d3e3; background: #f4f6fa; color: #5b6573; border-radius: 10px; padding: 5px 8px; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; line-height: 1.15; text-align: center; min-width: 52px; }
+        .ore-chip b { display: block; font-size: .95rem; }
+        .ore-chip.ok { background: #e6f4ea; color: #1e6b34; border-color: #9fd3ae; }
+        .ore-chip.todo { background: #fff1e6; color: #b34700; border-color: #ffb27a; }
+        .ore-chip.cur { outline: 3px solid var(--unieuro-orange); outline-offset: 1px; }
+        .ore-status { margin: 10px 0; padding: 10px 14px; border-radius: 10px; font-weight: 700; border: 1px solid #c9d3e3; background: #f4f6fa; }
+        .ore-status.ok { background: #e6f4ea; color: #1e6b34; border-color: #9fd3ae; }
+        .ore-status.todo { background: #fff1e6; color: #b34700; border-color: #ffb27a; }
+        .ore-warn { margin: 6px 0; padding: 8px 12px; border-radius: 8px; background: #fff8e1; border: 1px solid #f0c36d; color: #6b4b00; font-size: .9rem; }
+        .ore-t { width: 100%; border-collapse: collapse; }
+        .ore-t th, .ore-t td { padding: 8px; vertical-align: middle; text-align: left; }
+        .ore-t td small { display: block; color: #6b7685; font-weight: 400; }
+        .ore-t input[type=number] { width: 80px; font-size: 1rem; font-weight: 700; padding: 6px; }
+        .ore-t input[type=text] { width: 100%; min-width: 120px; padding: 6px; }
+        .ore-t tr.e-Assente td { background: #fdecee; } .ore-t tr.e-diverse td { background: #fff8e1; }
+        .ore-prev { font-weight: 800; white-space: nowrap; }
+        .ore-esito { display: flex; gap: 4px; flex-wrap: wrap; }
+        .ore-esito button { border: 1px solid #c9d3e3; background: #fff; border-radius: 8px; padding: 6px 9px; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; color: #333; }
+        .ore-esito button.on.s { background: #1e8e3e; color: #fff; border-color: #1e8e3e; }
+        .ore-esito button.on.a { background: #c62828; color: #fff; border-color: #c62828; }
+        .ore-esito button.on.d { background: #e08a00; color: #fff; border-color: #e08a00; }
+        .ore-req { display: inline-block; margin-top: 3px; font-size: .75rem; font-weight: 700; background: #e8f0fe; color: #0047bb; border-radius: 6px; padding: 1px 6px; }
+        .ore-rest { margin-top: 10px; }
+        .ore-rest summary { cursor: pointer; padding: 8px 12px; background: #f4f6fa; border: 1px solid #dde3ee; border-radius: 8px; font-weight: 700; }
+        .ore-tot { margin: 12px 0 4px; padding: 10px 14px; background: #eef2fa; border-radius: 10px; font-weight: 700; display: flex; gap: 18px; flex-wrap: wrap; }
+        .ore-tot b { color: var(--unieuro-orange); font-size: 1.1rem; }
+        .ore-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 12px 0 20px; }
+        .ore-actions .btn-success { font-size: 1.05rem; padding: 12px 22px; }
+        .ore-rep-box { border-top: 3px solid var(--unieuro-orange); padding-top: 12px; margin-top: 8px; }
+        .ore-h3 { margin: 0 0 8px; color: var(--unieuro-blue-dark); }
+        .ore-grid { border-collapse: collapse; font-size: .85rem; }
+        .ore-grid th, .ore-grid td { padding: 6px 7px; text-align: center; white-space: nowrap; border: 1px solid #dde3ee; }
+        .ore-grid td:first-child, .ore-grid th:first-child { text-align: left; position: sticky; left: 0; background: inherit; }
+        .ore-grid td.miss { background: #fff1e6 !important; color: #b34700; } .ore-grid td.abs { background: #fdecee !important; color: #c62828; font-weight: 700; }
+        .ore-grid tr.tot td { font-weight: 800; background: #dbe4f5; }
+        .ore-grid td.pos { color: #1e6b34; font-weight: 700; } .ore-grid td.neg { color: #c62828; font-weight: 700; }
+        .ore-notes { font-size: .88rem; margin: 8px 0; padding-left: 18px; }
+        @media (max-width: 760px) {
+            .ore-t thead { display: none; }
+            .ore-t tr { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; padding: 10px 6px; border-bottom: 1px solid #dde3ee; }
+            .ore-t td { padding: 0; border: 0 !important; }
+            .ore-t td.o-plan, .ore-t td.o-es, .ore-t td.o-nota { grid-column: 1 / -1; }
+            .ore-t td.o-h::before { content: 'Ore svolte '; font-size: .8rem; color: #6b7685; }
+        }
         .sch-grp .sch-range { font-weight: 900; color: var(--unieuro-blue-dark); }
         .sch-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
         .sch-nav input[type=date] { width: auto; padding: 6px 8px; margin: 0; }
@@ -828,6 +875,13 @@
         body.dark .cal-day.out, body.dark .cal-day.we, body.dark .chat-list, body.dark .acc-box, body.dark .shop-result, body.dark .sch-box, body.dark .sch-grp, body.dark .sch-list { background: #131c2a; color: var(--text); border-color: var(--border); }
         body.dark .bar, body.dark .dot-bar, body.dark .dot-tot td { background: #223044; }
         body.dark .spe-sw i::after { background: #e8edf5; }
+        body.dark .ore-chip, body.dark .ore-esito button, body.dark .ore-rest summary, body.dark .ore-tot, body.dark .ore-rep-box { background: #131c2a; color: var(--text); border-color: var(--border); }
+        body.dark .ore-chip.ok, body.dark .ore-status.ok { background: #12301c; color: #b6ecc4; border-color: #2c6b3e; }
+        body.dark .ore-chip.todo, body.dark .ore-status.todo, body.dark .ore-warn { background: #3a2410; color: #ffd2ad; border-color: #a5521a; }
+        body.dark .ore-chip.cur { outline-color: #ffb27a; }
+        body.dark .ore-t tr.e-Assente td { background: #3a1419; } body.dark .ore-t tr.e-diverse td { background: #3a3010; }
+        body.dark .ore-esito button.on.s { background: #1e8e3e; color: #fff; } body.dark .ore-esito button.on.a { background: #c62828; color: #fff; } body.dark .ore-esito button.on.d { background: #b26a00; color: #fff; }
+        body.dark .ore-grid td.miss { background: #3a2410 !important; } body.dark .ore-grid td.abs { background: #3a1419 !important; }
         body.dark .spe-sw i { background: #4a5568; }
         body.dark .spe-sw input:checked + i { background: #1e8e3e; }
         body.dark li.bad, body.dark .bad { color: #ff8a95 !important; }
@@ -1059,6 +1113,10 @@
 
             <!-- ============ ORARIO ============ -->
             <section class="tab-panel" id="tab-schedule">
+                <div class="emp-switch sch-switch" id="schSwitch">
+                    <button type="button" class="emp-tile active" data-ssub="week"><span>🗓</span>Orario settimanale</button>
+                    <button type="button" class="emp-tile" data-ssub="ore"><span>✅</span>Presenze e ore svolte <b class="tab-badge" id="oreBadge" hidden>0</b></button>
+                </div>
                 <div class="card" id="schCard">
                     <div class="sch-head">
                         <h2>Orario di lavoro <span class="sch-state" id="schState">…</span> <span class="sch-dirty" id="schDirty" hidden>● modifiche non salvate</span></h2>
@@ -1097,6 +1155,44 @@
                     </div>
                     <div class="sch-wrap"><table id="schTable"></table></div>
                     <div id="schInfo"></div>
+                </div>
+                <div class="card" id="oreCard" hidden>
+                    <h2>Presenze e ore svolte</h2>
+                    <p class="hint-left">Ogni sera controlla chi c'era e premi <b>Conferma ore del giorno</b>. Le ore previste arrivano dall'orario: se qualcuno è stato assente o ha fatto ore diverse, cambialo prima di confermare. Il conteggio per le buste paga usa <b>solo le ore confermate</b>.</p>
+                    <div class="ore-strip" id="oreStrip"></div>
+                    <div class="sch-bar">
+                        <div class="sch-grp">
+                            <span class="sch-grp-t">Giorno</span>
+                            <button type="button" class="btn btn-small btn-del" data-ore="prev" title="Giorno precedente">&larr;</button>
+                            <input type="date" id="oreDate" aria-label="Giorno da confermare">
+                            <button type="button" class="btn btn-small btn-del" data-ore="next" title="Giorno successivo">&rarr;</button>
+                            <button type="button" class="btn btn-small btn-del" data-ore="today">Oggi</button>
+                            <span class="sch-range" id="oreDayName"></span>
+                        </div>
+                    </div>
+                    <div id="oreDay"><p class="muted">Carico…</p></div>
+                    <div class="ore-actions">
+                        <button type="button" class="btn btn-small btn-tool" data-ore="allok">✓ Tutti presenti come da orario</button>
+                        <button type="button" class="btn btn-success" data-ore="confirm" id="oreConfirm">✓ Conferma ore del giorno</button>
+                        <button type="button" class="btn btn-small btn-danger" data-ore="undo" id="oreUndo" hidden>Annulla conferma</button>
+                    </div>
+                    <div class="ore-rep-box">
+                        <h3 class="ore-h3">📊 Conteggio ore (per le buste paga)</h3>
+                        <div class="sch-bar">
+                            <div class="sch-grp">
+                                <span class="sch-grp-t">Periodo</span>
+                                <select id="orePer" aria-label="Periodo"><option value="m">Mese</option><option value="w">Settimana</option></select>
+                                <input type="month" id="oreMonth" aria-label="Mese">
+                                <input type="date" id="oreWeek" aria-label="Un giorno della settimana" hidden>
+                            </div>
+                            <div class="sch-grp">
+                                <span class="sch-grp-t">Esporta</span>
+                                <button type="button" class="btn btn-small btn-success" data-ore="xlsx">Excel</button>
+                                <button type="button" class="btn btn-small btn-del" data-ore="pdf">PDF</button>
+                            </div>
+                        </div>
+                        <div id="oreRep"><p class="muted">Carico…</p></div>
+                    </div>
                 </div>
             </section>
 
@@ -1460,7 +1556,7 @@
     <div id="toast" class="toast" hidden></div>
 
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJu0rAu0CtY8BGygxwGrjGc4ZCMektNc0eqUchEoamr2OQWCy3pM3On8hiGI0ZhCjj/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxwpJL5uqAVqELqS4qebQbYolLq3nwBp-6M8rQBEEeBN-YZ4IXDsp5gHvzV4R1YzokO/exec";
 
         // Chiamata verso Google Script: prima via JSONP (tag script), se non va via fetch (piano B)
         function jsonpOnce(params, timeoutMs) {
@@ -5076,9 +5172,322 @@
             btn.disabled = false; btn.innerHTML = '&#10003; Pubblica ai dipendenti';
         }
 
+        /* ================= PRESENZE E ORE SVOLTE ================= */
+        let ore = { date: '', people: [], saved: null, wk: {}, dirty: false, busy: false, rep: null };
+        const ORE_DN = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
+        const oreToday = () => isoOf(new Date());
+        const oreDmy = iso => { const d = parseISO(iso); return d ? pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() : iso; };
+        const oreNum = v => { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) ? Math.round(n * 100) / 100 : 0; };
+        const oreDiff = n => (n > 0 ? '+' : '') + fmtH(n);
+        function showSchSub(k, fromRender) {
+            const wasOpen = !$('oreCard').hidden;
+            lsSet('hr_schsub', k);
+            document.querySelectorAll('#schSwitch [data-ssub]').forEach(b => b.classList.toggle('active', b.dataset.ssub === k));
+            $('schCard').hidden = k !== 'week'; $('oreCard').hidden = k !== 'ore';
+            if (k === 'ore' && !(fromRender && wasOpen)) oreOpen();
+        }
+        $('schSwitch').addEventListener('click', e => { const b = e.target.closest('[data-ssub]'); if (b) showSchSub(b.dataset.ssub); });
+        async function oreWaitCfg() { for (let i = 0; i < 120 && !schCfg; i++) await new Promise(r => setTimeout(r, 250)); return !!schCfg; }
+        async function oreOpen() {
+            if (!(await oreWaitCfg())) { $('oreDay').innerHTML = '<p class="muted">Orario non caricato: riapri la scheda Orario.</p>'; return; }
+            ore.wk = {};
+            if (!$('oreMonth').value) $('oreMonth').value = oreToday().slice(0, 7);
+            if (!$('oreWeek').value) $('oreWeek').value = oreToday();
+            if (!ore.date) ore.date = oreToday();
+            oreLoadDay(ore.date); oreStrip(); oreReport();
+        }
+        // orario salvato della settimana (quella aperta nel pannello si prende così com'è)
+        async function oreWeek(week) {
+            if (week === schStart && schData) return { data: schData, pub: schPub && schPub.published, live: true };
+            if (ore.wk[week]) return ore.wk[week];
+            const d = await jsonp({ action: 'schedget', week, password: adminPassword }, 25000);
+            if (!d || !d.ok) throw new Error((d && d.error) || 'errore');
+            let data = null; try { data = d.data ? JSON.parse(d.data) : null; } catch (e) {}
+            return (ore.wk[week] = { data, pub: !!d.published });
+        }
+        // le persone dell'orario (chi è su più righe, es. VITALIANO e VITALIANO DEP, conta una volta sola)
+        function orePeople(data, d, iso) {
+            const key = schPersonKey(), map = schLabelMap(), inv = {}, groups = [], byKey = {};
+            Object.keys(map).forEach(n => { (inv[map[n]] = inv[map[n]] || []).push(n); });
+            schAllStaff().forEach(st => { const k = key[st.label]; if (!byKey[k]) { byKey[k] = []; groups.push(byKey[k]); } byKey[k].push(st); });
+            return groups.map(g => {
+                const labels = g.map(st => st.label), emp = (g.find(st => st.emp) || {}).emp;
+                const cand = [...new Set(labels.flatMap(l => inv[l] || []))];
+                const name = emp || (cand.length === 1 ? cand[0] : labels[0]);
+                const slots = [], other = new Set();
+                labels.forEach(l => [0, 1].forEach(s => {
+                    const v = data && data.rows && data.rows[l] && data.rows[l][d] ? data.rows[l][d][s] : '';
+                    if (schParse(v) > 0) slots.push({ s, v, l }); else if (v && v !== REST) other.add(schLabel(v));
+                }));
+                slots.sort((a, b) => a.s - b.s);
+                const prev = Math.round(slots.reduce((a, x) => a + schParse(x.v), 0) * 100) / 100;
+                const plan = slots.map(x => x.v.replace('/', '–') + (labels.length > 1 ? ' (' + (schSecOf(x.l) || x.l) + ')' : '')).join(' · ') || [...other].join(' / ') || 'Riposo';
+                const reqs = requests.filter(r => r.status === 'Approvato' && r.startDate <= iso && r.endDate >= iso && (r.name === name || labels.indexOf(map[r.name]) >= 0));
+                const full = reqs.find(r => r.type !== 'Permesso');
+                const p = { name, rows: labels.join(' + '), plan, prev, reqs: reqs.map(r => typeLabel(r.type) + (r.slot ? ' (' + r.slot.toLowerCase() + ')' : '')), done: prev, esito: prev > 0 ? 'Svolto' : 'Riposo', nota: '' };
+                if (full && prev > 0) { p.esito = 'Assente'; p.done = 0; p.nota = typeLabel(full.type); }
+                return p;
+            });
+        }
+        function oreEsitoOf(p) { return p.prev > 0 ? (p.done === p.prev ? 'Svolto' : p.done === 0 ? 'Assente' : 'Ore diverse') : (p.done > 0 ? 'Ore diverse' : 'Riposo'); }
+        async function oreLoadDay(iso) {
+            ore.date = iso; ore.dirty = false; $('oreDate').value = iso;
+            const dd = parseISO(iso); $('oreDayName').textContent = ORE_DN[dd.getDay()] + ' ' + oreDmy(iso) + (isHoliday(iso) ? ' · festivo' : '');
+            $('oreDay').innerHTML = '<p class="muted">Carico…</p>';
+            document.querySelectorAll('#oreStrip .ore-chip').forEach(c => c.classList.toggle('cur', c.dataset.oreD === iso));
+            try {
+                const week = isoOf(schMonday(dd)), d = Math.round((dd - parseISO(week)) / 86400000);
+                const [w, conf] = await Promise.all([oreWeek(week), jsonp({ action: 'oregiorni', from: iso, to: iso, password: adminPassword }, 25000)]);
+                if (!conf || !conf.ok) throw new Error((conf && conf.error) || 'errore');
+                if (iso !== ore.date) return;
+                const people = orePeople(w.data, d, iso);
+                ore.saved = null;
+                if (conf.items.length) {
+                    const it = conf.items; ore.saved = { by: it[0].by, at: it[0].at };
+                    people.forEach(p => { const x = it.find(i => i.name === p.name); if (x) { p.done = x.done; p.esito = x.esito; p.nota = x.nota; p.saved = true; } else if (p.prev > 0 || p.done > 0) { p.done = 0; p.esito = p.prev > 0 ? 'Assente' : 'Riposo'; p.nota = ''; p.missing = true; } });
+                    it.filter(x => !people.some(p => p.name === x.name)).forEach(x => people.push({ name: x.name, rows: x.rows, plan: x.plan, prev: x.prev, done: x.done, esito: x.esito, nota: x.nota, reqs: [], saved: true }));
+                }
+                ore.people = people; ore.week = w;
+                oreRenderDay();
+            } catch (err) { $('oreDay').innerHTML = '<p class="msg err">Non riesco a caricare il giorno (' + esc(err && err.message || 'errore') + '). Hai aggiornato Code.gs con la nuova versione?</p>'; }
+        }
+        function oreRow(p, i) {
+            const work = p.prev > 0, cls = p.esito === 'Assente' ? 'e-Assente' : p.esito === 'Ore diverse' ? 'e-diverse' : '';
+            const bt = (v, c, t) => '<button type="button" class="' + c + (p.esito === v ? ' on' : '') + '" data-oe="' + v + '" data-i="' + i + '">' + t + '</button>';
+            return '<tr class="' + cls + '" data-i="' + i + '"><td class="o-name"><b>' + esc(p.name) + '</b>' + (p.rows && p.rows !== p.name ? '<small>' + esc(p.rows) + '</small>' : '') +
+                p.reqs.map(r => '<span class="ore-req">' + esc(r) + '</span> ').join('') + '</td>' +
+                '<td class="o-plan">' + esc(p.plan) + '</td><td class="ore-prev">' + (work ? fmtH(p.prev) + ' h' : '—') + '</td>' +
+                '<td class="o-es"><div class="ore-esito">' + (work ? bt('Svolto', 's', '✓ Presente') + bt('Assente', 'a', '✗ Assente') : '') + bt('Ore diverse', 'd', work ? '✎ Ore diverse' : '+ È venuto') + '</div></td>' +
+                '<td class="o-h"><input type="number" min="0" max="24" step="0.25" inputmode="decimal" data-oh="' + i + '" value="' + p.done + '" aria-label="Ore svolte da ' + esc(p.name) + '"></td>' +
+                '<td class="o-nota"><input type="text" maxlength="300" data-on="' + i + '" value="' + esc(p.nota) + '" placeholder="Nota (es. uscito 1 ora prima, straordinario)"></td></tr>';
+        }
+        function oreRenderDay() {
+            const P = ore.people, iso = ore.date, fut = iso > oreToday();
+            const head = '<thead><tr><th>Persona</th><th>Orario previsto</th><th>Previste</th><th>Esito</th><th>Ore svolte</th><th>Nota</th></tr></thead>';
+            const work = P.map((p, i) => [p, i]).filter(([p]) => p.prev > 0 || p.done > 0 || p.saved && p.esito !== 'Riposo');
+            const rest = P.map((p, i) => [p, i]).filter(([, i]) => work.every(w => w[1] !== i));
+            let h = '';
+            if (fut) h += '<div class="ore-status">Giorno futuro: potrai confermare le ore da quel giorno in poi.</div>';
+            else if (ore.saved) h += '<div class="ore-status ok">✓ Ore confermate da ' + esc(ore.saved.by) + ' il ' + esc(ore.saved.at) + (ore.dirty ? ' — hai fatto modifiche: premi di nuovo Conferma per salvarle' : '') + '</div>';
+            else if (work.length) h += '<div class="ore-status todo">Da confermare: controlla chi c\'era e premi “Conferma ore del giorno”.</div>';
+            else h += '<div class="ore-status">Nessun turno previsto in questo giorno. Se qualcuno è venuto lo stesso, aprilo qui sotto e scrivi le ore.</div>';
+            if (ore.week && ore.week.live && schDirty) h += '<div class="ore-warn">⚠ L\'orario di questa settimana ha modifiche non salvate: le ore previste qui sotto le comprendono. Ricordati di premere Salva nell\'orario.</div>';
+            else if (ore.week && !ore.week.data) h += '<div class="ore-warn">⚠ Per questa settimana non c\'è un orario salvato: le ore previste sono a zero.</div>';
+            else if (ore.week && !ore.week.pub) h += '<div class="ore-warn">L\'orario di questa settimana non è ancora pubblicato ai dipendenti (le ore previste vengono comunque dall\'orario salvato).</div>';
+            if (P.some(p => p.missing)) h += '<div class="ore-warn">⚠ Alcune persone in turno non erano nella conferma salvata: controllale e conferma di nuovo.</div>';
+            if (work.length) h += '<div class="table-responsive"><table class="ore-t">' + head + '<tbody>' + work.map(([p, i]) => oreRow(p, i)).join('') + '</tbody></table></div>';
+            if (rest.length) h += '<details class="ore-rest"' + (work.length ? '' : ' open') + '><summary>A riposo o non in turno (' + rest.length + ') — se qualcuno è venuto lo stesso, scrivi le ore</summary><div class="table-responsive"><table class="ore-t">' + head + '<tbody>' + rest.map(([p, i]) => oreRow(p, i)).join('') + '</tbody></table></div></details>';
+            h += '<div class="ore-tot" id="oreTot"></div>';
+            $('oreDay').innerHTML = h;
+            oreTotals();
+            $('oreConfirm').disabled = fut || ore.busy;
+            $('oreConfirm').textContent = ore.saved ? '✓ Conferma di nuovo (salva le modifiche)' : '✓ Conferma ore del giorno';
+            $('oreUndo').hidden = !ore.saved;
+            document.querySelector('[data-ore="allok"]').disabled = fut;
+        }
+        function oreTotals() {
+            const P = ore.people, prev = P.reduce((a, p) => a + p.prev, 0), done = P.reduce((a, p) => a + p.done, 0);
+            const abs = P.filter(p => p.esito === 'Assente').length, dif = P.filter(p => p.esito === 'Ore diverse').length;
+            const t = $('oreTot'); if (!t) return;
+            t.innerHTML = '<span>Previste: <b>' + fmtH(prev) + ' h</b></span><span>Svolte: <b>' + fmtH(done) + ' h</b></span><span>Differenza: <b>' + oreDiff(Math.round((done - prev) * 100) / 100) + ' h</b></span>' +
+                (abs ? '<span>Assenti: <b>' + abs + '</b></span>' : '') + (dif ? '<span>Con ore diverse: <b>' + dif + '</b></span>' : '');
+        }
+        function oreSetRow(i) {
+            const p = ore.people[i], tr = document.querySelector('#oreDay tr[data-i="' + i + '"]'); if (!tr) return;
+            tr.className = p.esito === 'Assente' ? 'e-Assente' : p.esito === 'Ore diverse' ? 'e-diverse' : '';
+            tr.querySelectorAll('[data-oe]').forEach(b => b.classList.toggle('on', b.dataset.oe === p.esito));
+            const inp = tr.querySelector('[data-oh]'); if (inp && document.activeElement !== inp) inp.value = p.done;
+            ore.dirty = true; oreTotals();
+            const st = document.querySelector('#oreDay .ore-status.ok'); if (st && ore.saved && st.textContent.indexOf('modifiche') < 0) st.textContent += ' — hai fatto modifiche: premi di nuovo Conferma per salvarle';
+        }
+        $('oreCard').addEventListener('input', e => {
+            const t = e.target;
+            if (t.dataset.oh !== undefined) { const p = ore.people[+t.dataset.oh]; p.done = Math.min(24, Math.max(0, oreNum(t.value))); p.esito = oreEsitoOf(p); oreSetRow(+t.dataset.oh); }
+            else if (t.dataset.on !== undefined) { ore.people[+t.dataset.on].nota = t.value; ore.dirty = true; }
+        });
+        $('oreCard').addEventListener('change', e => {
+            const t = e.target;
+            if (t.id === 'oreDate' && t.value) { oreGo(t.value); return; }
+            if (t.id === 'orePer') { $('oreMonth').hidden = t.value !== 'm'; $('oreWeek').hidden = t.value !== 'w'; oreReport(); return; }
+            if (t.id === 'oreMonth' || t.id === 'oreWeek') { oreReport(); return; }
+            if (t.dataset.oh !== undefined) t.value = ore.people[+t.dataset.oh].done;
+        });
+        function oreGo(iso) {
+            if (ore.dirty && !confirm('Hai fatto modifiche alle ore di ' + oreDmy(ore.date) + ' senza confermarle. Vuoi lasciarle perdere?')) { $('oreDate').value = ore.date; return; }
+            oreLoadDay(iso);
+        }
+        $('oreCard').addEventListener('click', async e => {
+            const es = e.target.closest('[data-oe]');
+            if (es) {
+                const i = +es.dataset.i, p = ore.people[i], v = es.dataset.oe;
+                p.esito = v;
+                if (v === 'Svolto') p.done = p.prev; else if (v === 'Assente') p.done = 0;
+                oreSetRow(i);
+                if (v === 'Ore diverse') { const inp = document.querySelector('#oreDay [data-oh="' + i + '"]'); if (inp) { inp.focus(); inp.select(); } }
+                if (v === 'Ore diverse' && p.prev === 0 && p.done === 0) { /* "è venuto": aspetto che scriva le ore */ }
+                return;
+            }
+            const ch = e.target.closest('[data-ore-d]'); if (ch) { oreGo(ch.dataset.oreD); return; }
+            const b = e.target.closest('[data-ore]'); if (!b) return;
+            const a = b.dataset.ore;
+            if (a === 'prev' || a === 'next') return oreGo(isoOf(addDays(parseISO(ore.date), a === 'prev' ? -1 : 1)));
+            if (a === 'today') return oreGo(oreToday());
+            if (a === 'allok') { ore.people.forEach((p, i) => { if (p.prev > 0) { p.esito = 'Svolto'; p.done = p.prev; oreSetRow(i); } }); toast('Tutti presenti come da orario. Ora premi “Conferma ore del giorno”.'); return; }
+            if (a === 'confirm') return oreConfirm();
+            if (a === 'undo') return oreUndo();
+            if (a === 'xlsx') return oreXlsx();
+            if (a === 'pdf') return orePdf();
+            if (a === 'repday') return oreGo(b.dataset.d);
+        });
+        async function oreConfirm() {
+            if (ore.busy) return;
+            const iso = ore.date;
+            if (iso > oreToday()) { toast('Non puoi confermare un giorno futuro.'); return; }
+            const bad = ore.people.find(p => p.esito === 'Ore diverse' && p.prev === 0 && p.done === 0);
+            if (bad) { toast('Scrivi le ore fatte da ' + bad.name + ' (oppure togli “È venuto”).', 6000); return; }
+            const list = ore.people.filter(p => p.prev > 0 || p.done > 0).map(p => ({ p: p.name, rows: p.rows, plan: p.plan, prev: p.prev, done: p.done, esito: oreEsitoOf(p) === 'Svolto' ? 'Svolto' : p.esito === 'Riposo' ? 'Ore diverse' : p.esito, nota: (p.nota || '').trim() }));
+            if (!list.length) { toast('Nessuna ora da confermare in questo giorno.'); return; }
+            const tok = Date.now() + '' + Math.floor(Math.random() * 1e4);
+            ore.busy = true; const btn = $('oreConfirm'); btn.disabled = true; btn.textContent = 'Salvo…';
+            const ok = await schPostVerified({ op: 'oreconf', date: iso, tok, data: JSON.stringify(list) }, async () => {
+                const d = await jsonp({ action: 'oregiorni', from: iso, to: iso, password: adminPassword }, 15000);
+                return d && d.ok && d.items.length === list.length && d.items.every(x => x.tok === tok);
+            });
+            ore.busy = false;
+            if (ok) {
+                const tot = list.reduce((a, x) => a + x.done, 0);
+                toast('Ore di ' + oreDmy(iso) + ' confermate: ' + list.length + (list.length === 1 ? ' persona, ' : ' persone, ') + fmtH(tot) + ' ore.', 6000);
+                ore.dirty = false; await oreLoadDay(iso); oreStrip(); oreReport();
+            } else { btn.disabled = false; btn.textContent = ore.saved ? '✓ Conferma di nuovo (salva le modifiche)' : '✓ Conferma ore del giorno'; toast('Conferma non riuscita: controlla la connessione e riprova. Le modifiche sono ancora qui.', 8000); }
+        }
+        async function oreUndo() {
+            if (!confirm('Annullare la conferma delle ore di ' + oreDmy(ore.date) + '? Il giorno tornerà "da confermare".')) return;
+            try {
+                const d = await jsonp({ action: 'oredel', date: ore.date, password: adminPassword }, 25000);
+                if (!d || !d.ok) throw new Error((d && d.error) || 'errore');
+                toast('Conferma annullata.'); await oreLoadDay(ore.date); oreStrip(); oreReport();
+            } catch (err) { toast('Operazione non riuscita: ' + (err && err.message)); }
+        }
+        // ultimi 14 giorni: verde = confermato, arancione = da confermare
+        async function oreStrip() {
+            const t = oreToday(), from = isoOf(addDays(parseISO(t), -13));
+            try {
+                const d = await jsonp({ action: 'oregiorni', from, to: t, password: adminPassword }, 25000);
+                if (!d || !d.ok) return;
+                const conf = new Set(d.confirmed), plan = new Set(d.planned);
+                let h = '', todo = 0;
+                for (let i = 0; i < 14; i++) {
+                    const iso = isoOf(addDays(parseISO(from), i)), dd = parseISO(iso);
+                    const st = conf.has(iso) ? 'ok' : plan.has(iso) ? 'todo' : '';
+                    if (st === 'todo') todo++;
+                    h += '<button type="button" class="ore-chip ' + st + (iso === ore.date ? ' cur' : '') + '" data-ore-d="' + iso + '" title="' + (st === 'ok' ? 'Ore confermate' : st === 'todo' ? 'Da confermare' : 'Nessun turno') + '">' + ORE_DN[dd.getDay()].slice(0, 3) + '<b>' + pad2(dd.getDate()) + '</b>' + (st === 'ok' ? '✓' : st === 'todo' ? '!' : '&nbsp;') + '</button>';
+                }
+                $('oreStrip').innerHTML = '<span class="hint-left" style="width:100%;margin:0">Ultimi 14 giorni — <b style="color:#1e6b34">✓ confermato</b> · <b style="color:#b34700">! da confermare</b> (tocca un giorno per aprirlo)</span>' + h;
+                const bd = $('oreBadge'); bd.textContent = todo; bd.hidden = !todo;
+            } catch (e) {}
+        }
+        /* ---------- conteggio: settimana o mese ---------- */
+        function orePeriod() {
+            if ($('orePer').value === 'w') {
+                const m = schMonday(parseISO($('oreWeek').value || oreToday()));
+                return { kind: 'w', from: isoOf(m), to: isoOf(addDays(m, 6)), label: 'Settimana ' + oreDmy(isoOf(m)) + ' - ' + oreDmy(isoOf(addDays(m, 6))) };
+            }
+            const v = $('oreMonth').value || oreToday().slice(0, 7), y = +v.slice(0, 4), mo = +v.slice(5, 7);
+            return { kind: 'm', from: v + '-01', to: isoOf(new Date(y, mo, 0)), label: MESI[mo - 1] + ' ' + y };
+        }
+        async function oreReport() {
+            const P = orePeriod(), box = $('oreRep');
+            box.innerHTML = '<p class="muted">Calcolo…</p>';
+            try {
+                const d = await jsonp({ action: 'oregiorni', from: P.from, to: P.to, password: adminPassword }, 30000);
+                if (!d || !d.ok) throw new Error((d && d.error) || 'errore');
+                const cur = orePeriod(); if (cur.from !== P.from || cur.to !== P.to) return;
+                ore.rep = oreStats(P, d); oreRenderRep();
+            } catch (err) { box.innerHTML = '<p class="msg err">Conteggio non disponibile (' + esc(err && err.message || 'errore') + ').</p>'; }
+        }
+        function oreStats(P, d) {
+            const days = []; for (let x = parseISO(P.from); isoOf(x) <= P.to; x = addDays(x, 1)) days.push(isoOf(x));
+            // settimane (lunedì-domenica) tagliate sul mese
+            const weeks = []; days.forEach(iso => { const w = isoOf(schMonday(parseISO(iso))); let o = weeks.find(z => z.w === w); if (!o) weeks.push(o = { w, from: iso, to: iso }); o.to = iso; });
+            const per = {};
+            d.items.forEach(x => {
+                const o = per[x.name] || (per[x.name] = { name: x.name, prev: 0, done: 0, days: 0, abs: 0, diff: 0, byDay: {}, byWeek: {} });
+                o.prev += x.prev; o.done += x.done; if (x.done > 0) o.days++; if (x.esito === 'Assente') o.abs++; if (x.esito === 'Ore diverse') o.diff++;
+                o.byDay[x.date] = x; const w = isoOf(schMonday(parseISO(x.date))); o.byWeek[w] = (o.byWeek[w] || 0) + x.done;
+            });
+            const people = Object.values(per).sort((a, b) => a.name.localeCompare(b.name, 'it'));
+            people.forEach(o => { o.prev = Math.round(o.prev * 100) / 100; o.done = Math.round(o.done * 100) / 100; });
+            const conf = new Set(d.confirmed), todo = d.planned.filter(x => !conf.has(x) && x <= d.today);
+            const future = d.planned.filter(x => !conf.has(x) && x > d.today);
+            const notes = d.items.filter(x => x.esito !== 'Svolto' || x.nota).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.name.localeCompare(b.name));
+            return { P, days, weeks, people, todo, future, notes, items: d.items, tot: { prev: people.reduce((a, o) => a + o.prev, 0), done: people.reduce((a, o) => a + o.done, 0) } };
+        }
+        const oreWLab = w => pad2(parseISO(w.from).getDate()) + '-' + pad2(parseISO(w.to).getDate()) + '/' + pad2(parseISO(w.to).getMonth() + 1);
+        function oreCell(o, iso) { const x = o.byDay[iso]; return x ? (x.esito === 'Assente' ? 'ASS' : fmtH(x.done)) : ''; }
+        function oreRenderRep() {
+            const S = ore.rep, P = S.P;
+            let h = '<div class="ore-tot"><span>' + esc(P.label) + '</span><span>Ore svolte: <b>' + fmtH(S.tot.done) + ' h</b></span><span>Previste: <b>' + fmtH(S.tot.prev) + ' h</b></span><span>Differenza: <b>' + oreDiff(Math.round((S.tot.done - S.tot.prev) * 100) / 100) + ' h</b></span></div>';
+            if (S.todo.length) h += '<div class="ore-warn">⚠ <b>' + S.todo.length + (S.todo.length === 1 ? ' giorno' : ' giorni') + ' con turni ma ore non ancora confermate</b> (NON sono nel conteggio): ' + S.todo.map(x => '<button type="button" class="btn btn-small btn-del" style="padding:2px 8px;margin:2px" data-ore="repday" data-d="' + x + '">' + oreDmy(x).slice(0, 5) + '</button>').join('') + '</div>';
+            if (!S.people.length) { $('oreRep').innerHTML = h + '<p class="muted">Nessuna ora confermata in questo periodo.</p>'; return; }
+            const cols = P.kind === 'w' ? S.days : S.weeks;
+            h += '<div class="table-responsive"><table class="ore-grid"><thead><tr><th>Persona</th>' +
+                (P.kind === 'w' ? S.days.map(x => '<th>' + ORE_DN[parseISO(x).getDay()].slice(0, 3) + '<br>' + oreDmy(x).slice(0, 5) + '</th>').join('') : S.weeks.map(w => '<th>Sett.<br>' + oreWLab(w) + '</th>').join('')) +
+                '<th>Ore svolte</th><th>Previste</th><th>Differenza</th><th>Giorni lavorati</th><th>Assenze</th></tr></thead><tbody>';
+            const tdD = (o, x) => { const v = oreCell(o, x), c = v === 'ASS' ? 'abs' : (!o.byDay[x] && S.todo.indexOf(x) >= 0 ? 'miss' : ''); return '<td class="' + c + '"' + (o.byDay[x] && o.byDay[x].nota ? ' title="' + esc(o.byDay[x].nota) + '"' : '') + '>' + (v || (c === 'miss' ? '?' : '')) + '</td>'; };
+            S.people.forEach(o => {
+                const df = Math.round((o.done - o.prev) * 100) / 100;
+                h += '<tr><td><b>' + esc(o.name) + '</b></td>' + (P.kind === 'w' ? S.days.map(x => tdD(o, x)).join('') : S.weeks.map(w => '<td>' + fmtH(o.byWeek[w.w] || 0) + '</td>').join('')) +
+                    '<td><b>' + fmtH(o.done) + '</b></td><td>' + fmtH(o.prev) + '</td><td class="' + (df > 0 ? 'pos' : df < 0 ? 'neg' : '') + '">' + oreDiff(df) + '</td><td>' + o.days + '</td><td>' + (o.abs || '') + '</td></tr>';
+            });
+            h += '<tr class="tot"><td>TOTALE</td>' + cols.map(c => '<td>' + fmtH(S.people.reduce((a, o) => a + (P.kind === 'w' ? (o.byDay[c] ? o.byDay[c].done : 0) : (o.byWeek[c.w] || 0)), 0)) + '</td>').join('') +
+                '<td>' + fmtH(S.tot.done) + '</td><td>' + fmtH(S.tot.prev) + '</td><td>' + oreDiff(Math.round((S.tot.done - S.tot.prev) * 100) / 100) + '</td><td></td><td></td></tr></tbody></table></div>';
+            if (S.notes.length) h += '<details class="ore-rest"><summary>Assenze, ore diverse e note del periodo (' + S.notes.length + ')</summary><ul class="ore-notes">' +
+                S.notes.map(x => '<li><b>' + oreDmy(x.date) + '</b> · ' + esc(x.name) + ' · ' + esc(x.esito) + ': ' + fmtH(x.done) + ' h su ' + fmtH(x.prev) + (x.nota ? ' — <i>' + esc(x.nota) + '</i>' : '') + '</li>').join('') + '</ul></details>';
+            h += '<p class="hint-left">Per le buste paga scarica l\'<b>Excel</b>: trovi il riepilogo, le ore giorno per giorno e il dettaglio con le note.</p>';
+            $('oreRep').innerHTML = h;
+        }
+        function oreFile(ext) { return 'ore_svolte_' + ore.rep.P.label.replace(/[^A-Za-z0-9]+/g, '_') + '.' + ext; }
+        function oreXlsx() {
+            const S = ore.rep; if (!S) return;
+            const P = S.P, r2 = n => Math.round(n * 100) / 100;
+            const sum = { name: 'Riepilogo', header: ['Persona', 'Ore svolte', 'Ore previste', 'Differenza', 'Giorni lavorati', 'Assenze', 'Giorni con ore diverse'].concat(P.kind === 'm' ? S.weeks.map(w => 'Sett. ' + oreWLab(w)) : []),
+                widths: [30, 12, 12, 12, 14, 10, 18].concat(P.kind === 'm' ? S.weeks.map(() => 13) : []),
+                rows: S.people.map(o => [o.name, o.done, o.prev, r2(o.done - o.prev), o.days, o.abs, o.diff].concat(P.kind === 'm' ? S.weeks.map(w => r2(o.byWeek[w.w] || 0)) : []))
+                    .concat([['TOTALE', r2(S.tot.done), r2(S.tot.prev), r2(S.tot.done - S.tot.prev), '', '', ''].concat(P.kind === 'm' ? S.weeks.map(w => r2(S.people.reduce((a, o) => a + (o.byWeek[w.w] || 0), 0))) : [])]) };
+            const grid = { name: 'Giorno per giorno', header: ['Persona'].concat(S.days.map(x => ORE_DN[parseISO(x).getDay()].slice(0, 3) + ' ' + oreDmy(x).slice(0, 5)), ['Totale']), widths: [30].concat(S.days.map(() => 10), [10]),
+                rows: S.people.map(o => [o.name].concat(S.days.map(x => o.byDay[x] ? (o.byDay[x].esito === 'Assente' ? 'ASSENTE' : o.byDay[x].done) : ''), [o.done])) };
+            const det = { name: 'Dettaglio', header: ['Data', 'Giorno', 'Persona', 'Righe orario', 'Orario previsto', 'Ore previste', 'Ore svolte', 'Esito', 'Nota', 'Confermato da', 'Confermato il'], widths: [12, 11, 28, 22, 34, 12, 11, 13, 40, 14, 18],
+                rows: S.items.slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.name.localeCompare(b.name)).map(x => [{ date: x.date }, ORE_DN[parseISO(x.date).getDay()], x.name, x.rows, x.plan, x.prev, x.done, x.esito, x.nota, x.by, x.at]) };
+            const sheets = [sum, grid, det];
+            if (S.todo.length) sheets.push({ name: 'Da confermare', header: ['Giorno con turni ma ore NON confermate (non conteggiato)'], widths: [50], rows: S.todo.map(x => [ORE_DN[parseISO(x).getDay()] + ' ' + oreDmy(x)]) });
+            saveBlobAdmin(buildXlsxMulti(sheets), oreFile('xlsx'));
+        }
+        function orePdf() {
+            const S = ore.rep; if (!S) return;
+            const P = S.P, doc = pdfDoc('HR Orion - Ore svolte');
+            doc.line('Periodo: ' + P.label + '  -  sono conteggiate solo le ore confermate');
+            doc.kpis([[fmtH(S.tot.done) + ' h', 'Ore svolte'], [fmtH(S.tot.prev) + ' h', 'Ore previste'], [oreDiff(Math.round((S.tot.done - S.tot.prev) * 100) / 100) + ' h', 'Differenza'], [String(S.todo.length), 'Giorni da confermare']]);
+            if (S.todo.length) doc.line('ATTENZIONE - giorni con turni ma ore non confermate (non conteggiati): ' + S.todo.map(oreDmy).join(', '));
+            doc.title('Riepilogo per persona');
+            doc.table([{ t: 'Persona', w: 30 }].concat(P.kind === 'm' ? S.weeks.map(w => ({ t: 'Sett. ' + oreWLab(w), w: 11, a: 'r' })) : [], [{ t: 'Svolte', w: 10, a: 'r' }, { t: 'Previste', w: 10, a: 'r' }, { t: 'Diff.', w: 9, a: 'r' }, { t: 'Giorni', w: 8, a: 'r' }, { t: 'Assenze', w: 9, a: 'r' }]),
+                S.people.map(o => ({ cells: [o.name].concat(P.kind === 'm' ? S.weeks.map(w => fmtH(o.byWeek[w.w] || 0)) : [], [fmtH(o.done), fmtH(o.prev), oreDiff(Math.round((o.done - o.prev) * 100) / 100), String(o.days), String(o.abs || '')]) }))
+                    .concat([{ cells: ['TOTALE'].concat(P.kind === 'm' ? S.weeks.map(w => fmtH(S.people.reduce((a, o) => a + (o.byWeek[w.w] || 0), 0))) : [], [fmtH(S.tot.done), fmtH(S.tot.prev), oreDiff(Math.round((S.tot.done - S.tot.prev) * 100) / 100), '', '']), bold: true, fill: '#dbe4f5' }]));
+            doc.title('Giorno per giorno (ASS = assente, ? = da confermare)');
+            doc.table([{ t: 'Persona', w: P.kind === 'w' ? 20 : 9 }].concat(S.days.map(x => ({ t: P.kind === 'w' ? ORE_DN[parseISO(x).getDay()].slice(0, 3) + ' ' + oreDmy(x).slice(0, 5) : oreDmy(x).slice(0, 2), w: P.kind === 'w' ? 9 : 2.3, a: 'c' })), [{ t: 'Tot', w: P.kind === 'w' ? 8 : 3, a: 'r' }]),
+                S.people.map(o => ({ cells: [o.name].concat(S.days.map(x => oreCell(o, x) || (S.todo.indexOf(x) >= 0 ? '?' : '')), [fmtH(o.done)]) })));
+            if (S.notes.length) {
+                doc.title('Assenze, ore diverse e note');
+                doc.table([{ t: 'Data', w: 10 }, { t: 'Persona', w: 22 }, { t: 'Esito', w: 12 }, { t: 'Svolte', w: 8, a: 'r' }, { t: 'Previste', w: 8, a: 'r' }, { t: 'Nota', w: 40 }],
+                    S.notes.map(x => ({ cells: [oreDmy(x.date), x.name, x.esito, fmtH(x.done), fmtH(x.prev), x.nota || '-'], fill: x.esito === 'Assente' ? '#fde2e2' : '' })));
+            }
+            saveBlobAdmin(doc.build(), oreFile('pdf'));
+        }
+
         function renderSchedule() {
-            if (schPass !== adminPassword) { schPass = adminPassword; schCfg = null; schLoadInit(); return; }
+            const sub = lsGet('hr_schsub') === 'ore' ? 'ore' : 'week';
+            if (schPass !== adminPassword) { schPass = adminPassword; schCfg = null; schLoadInit().then(() => { if (schCfg) oreStrip(); }); showSchSub(sub); return; }
             if (schCfg && schData) drawSchedule();
+            showSchSub(sub, true);
         }
     </script>
 
