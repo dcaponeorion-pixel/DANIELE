@@ -299,6 +299,16 @@
         .bp-item .req-meta { margin-top: 2px; }
         .bp-act { display: flex; gap: 8px; flex-wrap: wrap; }
         .bp-act .btn { width: auto; }
+        .bp-folder { border: 2px solid var(--border); border-radius: 16px; margin-bottom: 10px; background: #f4f7fc; overflow: hidden; }
+        .bp-folder > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 14px 16px; font-weight: 900; color: var(--unieuro-blue-dark); font-size: 1.15rem; }
+        .bp-folder > summary::-webkit-details-marker { display: none; }
+        .bp-fic { font-size: 1.8rem; line-height: 1; }
+        .bp-ft { flex: 1; white-space: nowrap; } .bp-ft small { display: block; font-size: .8rem; font-weight: 700; color: #6b7685; }
+        .bp-arr { font-size: 1.6rem; color: var(--unieuro-orange); transition: transform .2s; }
+        .bp-folder[open] > summary .bp-arr { transform: rotate(90deg); }
+        .bp-folder[open] > summary { border-bottom: 2px solid var(--border); }
+        .bp-fbody { padding: 10px; }
+        body.dark .bp-folder { background: #131c2a; } body.dark .bp-folder > summary { color: #e8edf5; }
         body.dark .bp-item { background: #1d2738; } body.dark .bp-item.new { background: #3a2410; }
         @media (max-width: 900px) { .util-nav, .util-nav:has(#speseTile:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
         @media (max-width: 600px) { .util-nav, .util-nav:has(#speseTile:not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -801,7 +811,7 @@
     </div>
 
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby_qQoKaR5l9aKl5-42Irkye6iAMNyY1zjjY7bVzNbLLiogTyA38ggrtZ_slakZANbO/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxG8RELGeWqpyC_X8sAX4d992yiDInWlnXAEEFomKZxSiCL9TUGCysWgu69IG-MkqIO/exec";
 
         // Chiamata verso Google Script: prima via JSONP (tag script), se non va via fetch (piano B)
         function jsonpOnce(params, timeoutMs) {
@@ -1365,21 +1375,34 @@
         let bpItems = [];
         const BP_MESI = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
         function bpLab(m) { return /^\d{4}-\d{2}$/.test(m) ? BP_MESI[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4) : m; }
+        const bpOpen = new Set();
         function renderBp() {
             const nNew = bpItems.filter(x => !x.seen).length;
             $('bpNew').textContent = nNew ? String(nNew) : ''; $('bpNew').hidden = !nNew;
             if (!bpItems.length) { $('bpList').innerHTML = '<div class="empty">Non ci sono ancora buste paga.</div>'; return; }
-            let h = '', year = '';
-            bpItems.forEach(x => {
-                const y = x.month.slice(0, 4);
-                if (y !== year) { year = y; h += '<div class="bp-year">' + esc(y) + '</div>'; }
-                h += `<div class="bp-item ${x.seen ? '' : 'new'}" data-id="${esc(x.id)}">
-                    <div><b>${esc(bpLab(x.month))}</b> · ${esc(x.kind)}${x.seen ? '' : ' <span class="badge badge-pending">Nuova</span>'}
+            // una cartella per anno (buste paga, tredicesima, quattordicesima, CU): si apre toccandola
+            const KO = ['Busta paga', 'Tredicesima', 'Quattordicesima', 'CU', 'Altro'];
+            const years = [...new Set(bpItems.map(x => x.month.slice(0, 4)))].sort().reverse();
+            let h = '';
+            years.forEach(y => {
+                const list = bpItems.filter(x => x.month.slice(0, 4) === y).sort((a, b) => a.month < b.month ? 1 : a.month > b.month ? -1 : KO.indexOf(a.kind) - KO.indexOf(b.kind));
+                const nn = list.filter(x => !x.seen).length;
+                h += '<details class="bp-folder" data-y="' + esc(y) + '"' + (bpOpen.has(y) ? ' open' : '') + '><summary><span class="bp-fic">📁</span><span class="bp-ft">Anno ' + esc(y) + '<small>' + list.length + (list.length === 1 ? ' documento' : ' documenti') + '</small></span>' +
+                    (nn ? '<span class="badge badge-pending">' + nn + (nn === 1 ? ' nuova' : ' nuove') + '</span>' : '') + '<span class="bp-arr">›</span></summary><div class="bp-fbody">';
+                list.forEach(x => { h += bpRow(x); });
+                h += '</div></details>';
+            });
+            $('bpList').innerHTML = h;
+        }
+        function bpRow(x) {
+            const t = x.kind === 'Busta paga' ? '<b>' + esc(bpLab(x.month)) + '</b> · Busta paga'
+                    : x.kind === 'CU' ? '<b>CU ' + esc(x.month.slice(0, 4)) + '</b> · Certificazione Unica'
+                    : '<b>' + esc(x.kind) + '</b> · ' + esc(bpLab(x.month));
+            return `<div class="bp-item ${x.seen ? '' : 'new'}" data-id="${esc(x.id)}">
+                    <div>${t}${x.seen ? '' : ' <span class="badge badge-pending">Nuova</span>'}
                         <div class="req-meta">Caricata il ${esc(x.at)}</div></div>
                     <div class="bp-act"><button type="button" class="btn btn-tool" data-bp="open">📄 Apri</button><button type="button" class="btn btn-del" data-bp="dl">⬇ Scarica</button></div>
                 </div>`;
-            });
-            $('bpList').innerHTML = h;
         }
         async function loadBp(manual) {
             if (!session) return;
@@ -1390,6 +1413,7 @@
             } catch (err) { if (manual) toast('Impossibile caricare le buste paga. Riprova.'); }
         }
         $('bpRefresh').addEventListener('click', () => loadBp(true));
+        $('bpList').addEventListener('toggle', e => { const d = e.target; if (!d.classList || !d.classList.contains('bp-folder')) return; if (d.open) bpOpen.add(d.dataset.y); else bpOpen.delete(d.dataset.y); }, true);
         $('bpList').addEventListener('click', async e => {
             const b = e.target.closest('[data-bp]'); if (!b) return;
             const x = bpItems.find(i => i.id === b.closest('.bp-item').dataset.id); if (!x) return;
