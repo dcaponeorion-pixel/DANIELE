@@ -620,7 +620,7 @@
         @media (max-width: 768px) { .nav-home-container { align-items: stretch; } .dash-actions { justify-content: center; } }
         .emp-grid > .card { margin: 0; }
         .emp-grid[hidden] { display: none !important; }
-        .emp-switch { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .emp-switch { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
         .emp-tile { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; padding: 10px 12px; border: 2px solid #111; border-radius: 16px; background: #fff; color: var(--unieuro-blue-dark); font: inherit; font-weight: 900; font-size: 1rem; text-transform: uppercase; letter-spacing: .4px; cursor: pointer; }
         .emp-tile span { font-size: 1.4rem; }
         .emp-tile.active { background: var(--unieuro-orange); color: #fff; border-color: #111; box-shadow: 0 4px 12px rgba(255,102,0,.35); }
@@ -703,6 +703,20 @@
         .bp-send-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
         .bp-send-row .btn { width: auto; }
         .bp-prog { font-weight: 800; color: var(--unieuro-blue-dark); }
+        .scad-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 6px 0 12px; }
+        .scad-sum { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+        .scad-k { padding: 8px 14px; border-radius: 10px; font-weight: 700; border: 1px solid #dde3ee; background: #f4f6fa; }
+        .scad-k b { font-size: 1.2rem; } .scad-k.late { background: #fdecee; color: #b00020; border-color: #f3b4bd; } .scad-k.soon { background: #fff1e6; color: #b34700; border-color: #ffb27a; } .scad-k.ok { background: #e6f4ea; color: #1e6b34; border-color: #9fd3ae; }
+        .scad-h { margin: 16px 0 6px; font-size: 1rem; } .scad-h.late { color: #b00020; } .scad-h.soon { color: #b34700; } .scad-h.ok { color: var(--unieuro-blue-dark); }
+        .scad-item { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 12px 14px; border: 2px solid var(--border); border-radius: 12px; margin-bottom: 8px; background: #fff; }
+        .scad-item.late { border-color: #e57373; background: #fff5f6; } .scad-item.soon { border-color: #ffb27a; background: #fffaf5; }
+        .scad-main b { display: block; font-size: 1.02rem; } .scad-type { font-weight: 700; color: var(--unieuro-blue-dark); } .scad-main small { display: block; color: #6b7685; }
+        .scad-date { text-align: right; } .scad-date b { display: block; font-size: 1.05rem; } .scad-date span { font-size: .85rem; font-weight: 700; color: #6b7685; }
+        .scad-item.late .scad-date span { color: #b00020; } .scad-item.soon .scad-date span { color: #b34700; }
+        .scad-quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+        @media (max-width: 760px) { .scad-item { grid-template-columns: 1fr auto; } .scad-item .row-actions { grid-column: 1 / -1; } .scad-filters { grid-template-columns: 1fr; } }
+        body.dark .scad-item { background: #1d2738; } body.dark .scad-item.late { background: #3a1419; } body.dark .scad-item.soon { background: #3a2410; }
+        body.dark .scad-k { background: #131c2a; color: #e8edf5; } body.dark .scad-k.late { background: #3a1419; color: #ffb4bd; } body.dark .scad-k.soon { background: #3a2410; color: #ffd2ad; } body.dark .scad-k.ok { background: #12301c; color: #b6ecc4; }
         .bp-years { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 4px; }
         .bp-ytile { display: grid; grid-template-columns: auto auto; column-gap: 8px; align-items: center; border: 2px solid var(--border); background: #f4f7fc; border-radius: 12px; padding: 8px 14px; cursor: pointer; font: inherit; text-align: left; color: var(--unieuro-blue-dark); }
         .bp-ytile span { grid-row: span 2; font-size: 1.5rem; } .bp-ytile b { font-size: 1rem; } .bp-ytile small { color: #6b7685; font-weight: 700; }
@@ -711,6 +725,7 @@
         .bp-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 6px 0 12px; }
         body.dark .bp-q { background: #1d2738; } body.dark .bp-q.ok { background: #12301c; } body.dark .bp-q.err { background: #3a1419; }
         @media (max-width: 1100px) { .bp-q { grid-template-columns: 1fr 1fr; } .bp-q .bp-fn { grid-column: 1 / -1; } }
+        @media (max-width: 1350px) and (min-width: 901px) { #empSwitch { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
         @media (max-width: 900px) { .bp-form { grid-template-columns: 1fr 1fr; } .bp-pick { grid-column: 1 / -1; } .bp-q { grid-template-columns: 1fr; } .emp-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 600px) { .bp-filters { grid-template-columns: 1fr; } }
         .dp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -812,6 +827,10 @@
         .ore-grid td.miss { background: #fff1e6 !important; color: #b34700; } .ore-grid td.abs { background: #fdecee !important; color: #c62828; font-weight: 700; }
         .ore-grid tr.tot td { font-weight: 800; background: #dbe4f5; }
         .ore-grid td.pos { color: #1e6b34; font-weight: 700; } .ore-grid td.neg { color: #c62828; font-weight: 700; }
+        .prop-t input { width: 90px; font-weight: 700; font-size: 1rem; padding: 5px; } .prop-t td small { display: block; color: #6b7685; }
+        .cons-to { flex: 1; } .cons-to input { flex: 1; min-width: 220px; }
+        #consNote { width: 100%; margin: 4px 0 10px; padding: 8px; border-radius: 8px; border: 1px solid var(--border); font: inherit; }
+        .cons-t td:first-child { min-width: 170px; }
         .ore-notes { font-size: .88rem; margin: 8px 0; padding-left: 18px; }
         @media (max-width: 760px) {
             .ore-t thead { display: none; }
@@ -1146,6 +1165,7 @@
                             <button type="button" class="btn btn-small btn-tool" data-sch="copy">Copia / Ripeti</button>
                             <button type="button" class="btn btn-small btn-tool" data-sch="tpl">Modelli</button>
                             <button type="button" class="btn btn-small btn-tool" data-sch="verify">Verifica permessi</button>
+                            <button type="button" class="btn btn-small btn-success" data-sch="propose" title="Prepara da solo una bozza della settimana">✨ Proponi settimana</button>
                             <button type="button" class="btn btn-small btn-tool" data-sch="double" title="Controlla che chi è su due righe (es. Cassa e Deposito) non abbia la stessa mezza giornata su entrambe">Controlla doppi turni</button>
                             <button type="button" class="btn btn-small btn-tool" data-sch="month">Totale ore mese</button>
                             <button type="button" class="btn btn-small btn-del" data-sch="clear">Svuota</button>
@@ -1199,6 +1219,22 @@
                         </div>
                         <div id="oreRep"><p class="muted">Carico…</p></div>
                     </div>
+                    <div class="ore-rep-box" id="consBox">
+                        <h3 class="ore-h3">📧 Invio al consulente del lavoro</h3>
+                        <p class="hint-left">Un unico file con <b>ore svolte, ferie, giorni liberi, mezze giornate di permesso e malattie</b> di ogni dipendente, anche giorno per giorno (Excel + PDF). Controlla l'anteprima e premi <b>Invia al consulente</b>: parte l'email con i due file allegati, tu ricevi una copia e i file restano su Drive in "Invii consulente".</p>
+                        <div class="sch-bar">
+                            <div class="sch-grp"><span class="sch-grp-t">Mese</span><input type="month" id="consMonth" aria-label="Mese da inviare"></div>
+                            <div class="sch-grp cons-to"><span class="sch-grp-t">Email consulente</span><input type="email" id="consTo" placeholder="studio@consulente.it" aria-label="Email del consulente"></div>
+                        </div>
+                        <textarea id="consNote" rows="2" maxlength="2000" placeholder="Messaggio per il consulente (facoltativo): es. straordinari, anticipi, assunzioni…"></textarea>
+                        <div id="consPrev"><p class="muted">Carico…</p></div>
+                        <div class="ore-actions">
+                            <button type="button" class="btn btn-small btn-del" data-cons="xlsx">Scarica Excel</button>
+                            <button type="button" class="btn btn-small btn-del" data-cons="pdf">Scarica PDF</button>
+                            <button type="button" class="btn btn-success" data-cons="send" id="consSend">📧 Invia al consulente</button>
+                        </div>
+                    </div>
+
                 </div>
             </section>
 
@@ -1209,6 +1245,7 @@
                     <button type="button" class="emp-tile" data-esub="dot"><span>👕</span>Dotazioni personali <b class="tab-badge" id="dotPendBadge" hidden>0</b></button>
                     <button type="button" class="emp-tile" data-esub="spese"><span>🧾</span>Spese negozio <b class="tab-badge" id="speBadge" hidden>0</b></button>
                     <button type="button" class="emp-tile" data-esub="bp"><span>💶</span>Buste paga</button>
+                    <button type="button" class="emp-tile" data-esub="scad"><span>📅</span>Scadenze <b class="tab-badge" id="scadBadge" hidden>0</b></button>
                 </div>
                 <div class="emp-grid" data-esec="main">
                 <!-- MESSAGGI AI DIPENDENTI -->
@@ -1420,6 +1457,21 @@
                 </div>
                 </div><!-- /spese -->
                 <!-- ============ BUSTE PAGA ============ -->
+                <div class="emp-grid" data-esec="scad" hidden>
+                <div class="card scad-card">
+                    <div class="dot-head">
+                        <h2>Scadenze dei dipendenti</h2>
+                        <div class="row-actions"><button type="button" class="btn btn-small btn-success" id="scadAdd">+ Nuova scadenza</button><button type="button" class="btn btn-small btn-del" id="scadXlsx">Excel</button><button type="button" class="btn btn-small btn-tool" id="scadReload">Aggiorna</button></div>
+                    </div>
+                    <p class="hint-left">Contratti a termine, visite mediche, corsi di sicurezza, antincendio e primo soccorso. Ti avviso con una <b>notifica</b> e una <b>email</b> 30 giorni prima, 7 giorni prima e il giorno della scadenza. Quando rinnovi, premi <b>↻ Rinnovata</b> e metti la nuova data.</p>
+                    <div class="filters-grid scad-filters">
+                        <div><label for="scadEmpF">Dipendente</label><select id="scadEmpF"><option value="ALL">Tutti</option></select></div>
+                        <div><label for="scadTypeF">Tipo</label><select id="scadTypeF"><option value="ALL">Tutti i tipi</option></select></div>
+                    </div>
+                    <div class="scad-sum" id="scadSum"></div>
+                    <div id="scadList"><p class="muted">Carico…</p></div>
+                </div>
+                </div>
                 <div class="emp-grid" data-esec="bp" hidden>
                 <div class="card">
                     <div class="dot-head">
@@ -1563,7 +1615,7 @@
     <div id="toast" class="toast" hidden></div>
 
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzWvRxiR7M15tpTxnSx-KGVrnAzKdovPc1LkyGI6VJg0yI1WmEAVdEO_e1rRIdQK-U/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxhy9qmGr6DuytEntq_w2r4OVeMUvIT5megsIZ3hsTiEQN3QCrg5NEB8MPUjJ-vPIRB/exec";
 
         // Chiamata verso Google Script: prima via JSONP (tag script), se non va via fetch (piano B)
         function jsonpOnce(params, timeoutMs) {
@@ -1815,7 +1867,8 @@
                     showTab('requests');
                     if (window.HRN) HRN.start();
                     let sub = 'main'; try { sub = localStorage.getItem('hr_empsub') || 'main'; } catch (e) {}
-                    showEmpSub(['dot', 'spese', 'bp'].includes(sub) ? sub : 'main');
+                    showEmpSub(['dot', 'spese', 'bp', 'scad'].includes(sub) ? sub : 'main');
+                    if (sub !== 'scad') loadScad(true);
                     if (sub !== 'dot') loadDot(true);
                     if (sub !== 'spese') loadSpeAdm(true);
                 } else if ((a && a.error === 'password') || (b && b.error === 'password')) {
@@ -2845,6 +2898,7 @@
             if (k === 'dot') loadDot(dotLoaded);
             if (k === 'spese') loadSpeAdm(speLoaded);
             if (k === 'bp') loadBp(bpLoaded);
+            if (k === 'scad') loadScad(scadLoaded);
         }
         $('empSwitch').addEventListener('click', e => { const b = e.target.closest('[data-esub]'); if (b) showEmpSub(b.dataset.esub); });
 
@@ -4716,6 +4770,7 @@
             if (a === 'publish') return schPublish();
             if (a === 'history') return schHistory();
             if (a === 'double') return schDoubleCheck();
+            if (a === 'propose') return schPropose();
             if (a === 'unpublish') {
                 if (!confirm('Ritirare l\'orario? I dipendenti non lo vedranno più.')) return;
                 const ok = await schPostVerified({ op: 'schedunpub', week: schStart }, async () => {
@@ -4935,7 +4990,7 @@
             const r = await res;
             $('modalBody').onclick = null;
             if (!r) return;
-            schCfg = { minPeople: r.min, afterStart: r.aft || '15:00', sections: parseStaff(r.txt), legend: r.legend };
+            schCfg = { minPeople: r.min, afterStart: r.aft || '15:00', sections: parseStaff(r.txt), legend: r.legend, targets: schCfg.targets || {} };
             schFixLegend();
             schEnsure(); drawSchedule();
             const json = JSON.stringify(schCfg);
@@ -5232,6 +5287,250 @@
             btn.disabled = false; btn.innerHTML = '&#10003; Pubblica ai dipendenti';
         }
 
+        /* ================= SCADENZE DEI DIPENDENTI ================= */
+        let scad = { items: [], types: [], employees: [] }, scadLoaded = false;
+        const scadDmy = iso => { const p = String(iso).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso; };
+        const scadWhen = d => d < 0 ? 'scaduta da ' + (-d) + (d === -1 ? ' giorno' : ' giorni') : d === 0 ? 'scade OGGI' : d === 1 ? 'scade domani' : 'tra ' + d + ' giorni';
+        async function loadScad(silent) {
+            if (!silent) $('scadList').innerHTML = '<p class="muted">Carico…</p>';
+            try {
+                const d = await jsonp({ action: 'scadlist', password: adminPassword }, 25000);
+                if (!d || !d.ok) throw new Error((d && d.error) || 'errore');
+                scad = d; scadLoaded = true; renderScad();
+            } catch (err) { if (!silent) $('scadList').innerHTML = '<p class="msg err">Scadenze non disponibili (' + esc(err && err.message || 'errore') + '). Hai aggiornato Code.gs?</p>'; }
+        }
+        function renderScad() {
+            const e0 = $('scadEmpF').value || 'ALL', t0 = $('scadTypeF').value || 'ALL';
+            const names = [...new Set(scad.employees.concat(scad.items.map(x => x.name)))].sort();
+            $('scadEmpF').innerHTML = '<option value="ALL">Tutti</option>' + names.map(n => '<option>' + esc(n) + '</option>').join(''); $('scadEmpF').value = names.includes(e0) ? e0 : 'ALL';
+            $('scadTypeF').innerHTML = '<option value="ALL">Tutti i tipi</option>' + scad.types.map(n => '<option>' + esc(n) + '</option>').join(''); $('scadTypeF').value = scad.types.includes(t0) ? t0 : 'ALL';
+            const emp = $('scadEmpF').value, typ = $('scadTypeF').value;
+            const list = scad.items.filter(x => (emp === 'ALL' || x.name === emp) && (typ === 'ALL' || x.type === typ));
+            const late = list.filter(x => x.days < 0 || x.days === 0), soon = list.filter(x => x.days > 0 && x.days <= 30), later = list.filter(x => x.days > 30);
+            const nBad = scad.items.filter(x => x.days <= 30).length;
+            $('scadBadge').textContent = nBad; $('scadBadge').hidden = !nBad;
+            $('scadSum').innerHTML = '<span class="scad-k late"><b>' + late.length + '</b> scadute o in scadenza oggi</span><span class="scad-k soon"><b>' + soon.length + '</b> entro 30 giorni</span><span class="scad-k ok"><b>' + later.length + '</b> più avanti</span>';
+            const item = x => '<div class="scad-item ' + (x.days <= 0 ? 'late' : x.days <= 30 ? 'soon' : '') + '" data-id="' + esc(x.id) + '">' +
+                '<div class="scad-main"><b>' + esc(x.name) + '</b><span class="scad-type">' + esc(x.type) + (x.desc ? ' · ' + esc(x.desc) : '') + '</span>' +
+                (x.note ? '<small>' + esc(x.note) + '</small>' : '') + (x.hist ? '<small class="scad-hist">↻ ' + esc(x.hist) + '</small>' : '') + '</div>' +
+                '<div class="scad-date"><b>' + scadDmy(x.date) + '</b><span>' + scadWhen(x.days) + '</span></div>' +
+                '<div class="row-actions"><button type="button" class="btn btn-small btn-success" data-sc="renew">↻ Rinnovata</button><button type="button" class="btn btn-small btn-tool" data-sc="edit">Modifica</button><button type="button" class="btn btn-small btn-danger" data-sc="del">Elimina</button></div></div>';
+            const grp = (t, l, cls) => l.length ? '<h3 class="scad-h ' + cls + '">' + t + ' (' + l.length + ')</h3>' + l.map(item).join('') : '';
+            $('scadList').innerHTML = list.length ? grp('⛔ Scadute o in scadenza oggi', late, 'late') + grp('⚠ Entro 30 giorni', soon, 'soon') + grp('📅 Più avanti', later, 'ok')
+                : '<p class="muted">Nessuna scadenza' + (emp !== 'ALL' || typ !== 'ALL' ? ' con questi filtri' : '') + '. Premi “+ Nuova scadenza” per aggiungerne una.</p>';
+        }
+        async function scadForm(x) {
+            const names = [...new Set(scad.employees.concat(x ? [x.name] : []))].sort();
+            const quick = '<div class="scad-quick">' + [['+6 mesi', 6], ['+1 anno', 12], ['+2 anni', 24], ['+5 anni', 60]].map(q => '<button type="button" class="btn btn-small btn-del" data-scq="' + q[1] + '">' + q[0] + '</button>').join('') + '</div>';
+            const r = await showModal({ title: x ? 'Modifica scadenza' : 'Nuova scadenza', okText: 'Salva',
+                body: '<div class="form-group"><label for="scE">Dipendente</label><select id="scE"><option value="">— scegli —</option>' + names.map(n => '<option' + (x && x.name === n ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></div>' +
+                    '<div class="form-group"><label for="scT">Tipo</label><select id="scT"><option value="">— scegli —</option>' + scad.types.map(n => '<option' + (x && x.type === n ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></div>' +
+                    '<div class="form-group"><label for="scDs">Descrizione (facoltativa)</label><input type="text" id="scDs" maxlength="200" placeholder="es. Contratto 12 mesi, visita periodica, aggiornamento corso" value="' + esc(x ? x.desc : '') + '"></div>' +
+                    '<div class="form-group"><label for="scD">Data di scadenza</label><input type="date" id="scD" value="' + esc(x ? x.date : '') + '">' + quick + '</div>' +
+                    '<div class="form-group"><label for="scN">Note (facoltative)</label><input type="text" id="scN" maxlength="500" value="' + esc(x ? x.note : '') + '"></div>',
+                collect: () => ({ emp: $('scE').value, type: $('scT').value, desc: $('scDs').value.trim(), date: $('scD').value, note: $('scN').value.trim() }),
+                validate: v => !v.emp ? 'Scegli il dipendente.' : !v.type ? 'Scegli il tipo.' : !v.date ? 'Metti la data di scadenza.' : '' });
+            if (!r) return;
+            const d = await jsonp(Object.assign({ action: 'scadsave', id: x ? x.id : '', password: adminPassword }, r), 25000).catch(() => null);
+            if (d && d.ok) { toast(x ? 'Scadenza aggiornata.' : 'Scadenza aggiunta.'); loadScad(true); } else toast('Non salvata: ' + ((d && d.error) || 'errore di connessione'), 6000);
+        }
+        document.addEventListener('click', e => {            // date rapide nel modulo (da oggi o dalla data già scritta)
+            const q = e.target.closest('[data-scq]'); if (!q) return;
+            const inp = $('scD') || $('scR'); if (!inp) return;
+            const base = inp.value ? parseISO(inp.value) : new Date(); const d = new Date(base.getFullYear(), base.getMonth() + (+q.dataset.scq), base.getDate());
+            inp.value = isoOf(d);
+        });
+        $('scadAdd').addEventListener('click', () => scadForm(null));
+        $('scadReload').addEventListener('click', () => loadScad());
+        ['scadEmpF', 'scadTypeF'].forEach(id => $(id).addEventListener('change', renderScad));
+        $('scadList').addEventListener('click', async e => {
+            const b = e.target.closest('[data-sc]'); if (!b) return;
+            const x = scad.items.find(i => i.id === b.closest('[data-id]').dataset.id); if (!x) return;
+            if (b.dataset.sc === 'edit') return scadForm(x);
+            if (b.dataset.sc === 'del') {
+                if (!await showModal({ title: 'Eliminare la scadenza?', body: '<p><b>' + esc(x.type) + '</b> di <b>' + esc(x.name) + '</b> del ' + scadDmy(x.date) + '.</p>', okText: 'Elimina', okClass: 'btn-danger' })) return;
+                const d = await jsonp({ action: 'scaddel', id: x.id, password: adminPassword }, 25000).catch(() => null);
+                if (d && d.ok) { toast('Scadenza eliminata.'); loadScad(true); } else toast('Non eliminata: ' + ((d && d.error) || 'errore'));
+                return;
+            }
+            if (b.dataset.sc === 'renew') {
+                const r = await showModal({ title: 'Rinnovata: nuova scadenza', okText: 'Salva rinnovo',
+                    body: '<p><b>' + esc(x.name) + '</b> · ' + esc(x.type) + '<br>Scadenza attuale: <b>' + scadDmy(x.date) + '</b></p><div class="form-group"><label for="scR">Nuova data di scadenza</label><input type="date" id="scR" value="' + esc(x.date) + '"><div class="scad-quick">' +
+                        [['+6 mesi', 6], ['+1 anno', 12], ['+2 anni', 24], ['+5 anni', 60]].map(q => '<button type="button" class="btn btn-small btn-del" data-scq="' + q[1] + '">' + q[0] + '</button>').join('') + '</div></div>',
+                    collect: () => $('scR').value, validate: v => !v || v <= x.date ? 'La nuova scadenza deve essere dopo il ' + scadDmy(x.date) + '.' : '' });
+                if (!r) return;
+                const d = await jsonp({ action: 'scadrenew', id: x.id, date: r, password: adminPassword }, 25000).catch(() => null);
+                if (d && d.ok) { toast('Rinnovo salvato: nuova scadenza ' + scadDmy(r) + '.'); loadScad(true); } else toast('Non salvato: ' + ((d && d.error) || 'errore'));
+            }
+        });
+        $('scadXlsx').addEventListener('click', () => {
+            saveBlobAdmin(buildXlsxMulti([{ name: 'Scadenze', header: ['Dipendente', 'Tipo', 'Descrizione', 'Scadenza', 'Giorni mancanti', 'Note', 'Storico rinnovi'], widths: [28, 22, 34, 12, 14, 34, 44],
+                rows: scad.items.map(x => [x.name, x.type, x.desc, { date: x.date }, x.days, x.note, x.hist]) }]), 'scadenze_dipendenti.xlsx');
+        });
+
+        /* ================= PROPONI SETTIMANA (bozza automatica) ================= */
+        function schPersons() {
+            const key = schPersonKey(), by = {}, out = [];
+            schAllStaff().forEach(st => { const k = key[st.label]; if (!by[k]) { by[k] = { key: k, labels: [], emp: '' }; out.push(by[k]); } by[k].labels.push(st.label); if (st.emp && !by[k].emp) by[k].emp = st.emp; });
+            out.forEach(p => { p.name = schName(p.labels[0]); });
+            return out;
+        }
+        // cosa fa di solito ogni persona (dalle settimane precedenti salvate)
+        function schHabits(persons, hist) {
+            const H = {}, glob = {}, histWork = [0, 0, 0, 0, 0, 0, 0];
+            persons.forEach(p => {
+                const h = H[p.key] = { pairs: {}, hm: {}, ha: {}, row: [{}, {}], rest: [0, 0, 0, 0, 0, 0, 0], weeks: [], n: 0 };
+                hist.forEach(data => {
+                    let tot = 0, any = false;
+                    for (let d = 0; d < 7; d++) {
+                        let m = '', a = '';
+                        p.labels.forEach(l => { const c = data.rows && data.rows[l] && data.rows[l][d]; if (!c) return; any = true;
+                            if (schParse(c[0]) > 0) { m = c[0]; h.row[0][l] = (h.row[0][l] || 0) + 1; }
+                            if (schParse(c[1]) > 0) { a = c[1]; h.row[1][l] = (h.row[1][l] || 0) + 1; } });
+                        tot += schParse(m) + schParse(a);
+                        if (m && a) { const k = m + '|' + a; h.pairs[k] = (h.pairs[k] || 0) + 1; glob[k] = (glob[k] || 0) + 1; }
+                        else if (m) h.hm[m] = (h.hm[m] || 0) + 1; else if (a) h.ha[a] = (h.ha[a] || 0) + 1;
+                        if (!m && !a) h.rest[d]++; else if (a) histWork[d]++;
+                    }
+                    if (any) { h.weeks.push(tot); h.n++; }
+                });
+            });
+            return { H, glob, histWork: histWork.map(x => hist.length ? x / hist.length : 0) };
+        }
+        const schTop = o => Object.keys(o).sort((a, b) => o[b] - o[a])[0] || '';
+        async function schPropose() {
+            if (!schCfg || !schData) return;
+            const M = schCfg.legend.map(l => l.v).filter(v => schHalfOf(v) === 0), A = schCfg.legend.map(l => l.v).filter(v => schHalfOf(v) === 1);
+            if (!M.length || !A.length) { toast('Servono orari di mattina e di pomeriggio in ⚙ Impostazioni.', 6000); return; }
+            const persons = schPersons(), hist = [];
+            toast('Guardo le settimane precedenti…', 2000);
+            for (const k of [1, 2, 3]) { const w = isoOf(addDays(parseISO(schStart), -7 * k)); try { const x = await oreWeek(w); if (x && x.data && x.data.rows) hist.push(x.data); } catch (e) {} }
+            const hab = schHabits(persons, hist), T0 = schCfg.targets || {};
+            persons.forEach(p => { const h = hab.H[p.key]; p.target = T0[p.name] !== undefined ? T0[p.name] : h.weeks.length ? Math.round(h.weeks.reduce((a, x) => a + x, 0) / h.weeks.length * 2) / 2 : 40; });
+            const busy = schAllStaff().some(st => schData.rows[st.label].some(c => schParse(c[0]) + schParse(c[1]) > 0));
+            const body = '<p>Preparo una <b>bozza</b> della settimana dal <b>' + schDmy(schDate(0)) + '</b> che tiene conto di ferie e permessi <b>approvati</b>, festivi, almeno <b>' + schCfg.minPeople + ' persone alle ' + esc(schCfg.afterStart) + '</b>, le ore settimanali qui sotto e gli orari che ognuno fa di solito (' + (hist.length ? 'ultime ' + hist.length + ' settimane salvate' : 'nessuna settimana precedente salvata: uso orari standard') + ').</p>' +
+                (busy ? '<p class="msg err">Questa settimana ha già degli orari: la bozza li sostituisce. Se non ti piace premi ↶ Annulla.</p>' : '') +
+                '<div class="table-responsive"><table class="dc-t prop-t"><thead><tr><th>Persona</th><th>Ore settimanali</th><th>Ultime settimane</th></tr></thead><tbody>' +
+                persons.map((p, i) => '<tr><td><b>' + esc(p.name) + '</b>' + (p.labels.length > 1 ? '<small>' + p.labels.map(l => esc(schSecOf(l))).join(' + ') + '</small>' : '') + '</td><td><input type="number" min="0" max="72" step="0.5" data-pt="' + i + '" value="' + p.target + '"></td><td>' + (hab.H[p.key].weeks.length ? hab.H[p.key].weeks.map(fmtH).join(' · ') : '—') + '</td></tr>').join('') +
+                '</tbody></table></div><p class="hint-left">Le ore che scrivi vengono ricordate per le prossime volte. Metti <b>0</b> per chi non deve lavorare questa settimana.</p>';
+            $('modal').classList.add('wide');
+            const tg = await showModal({ title: '✨ Proponi settimana', okText: 'Prepara la bozza', body,
+                collect: () => [...document.querySelectorAll('[data-pt]')].map(i => Math.max(0, Math.min(72, oreNum(i.value)))) });
+            if (!tg) return;
+            persons.forEach((p, i) => { p.target = tg[i]; });
+            // ricordo le ore settimanali
+            const nt = {}; persons.forEach(p => { nt[p.name] = p.target; });
+            if (JSON.stringify(nt) !== JSON.stringify(schCfg.targets || {})) { schCfg.targets = nt; schPost({ password: adminPassword, op: 'schedcfg', data: JSON.stringify(schCfg) }); }
+            const res = schBuildProposal(persons, hab, M, A);
+            schData.rows = res.rows; schEnsure(); schDirty = true; drawSchedule();
+            schProposalReport(persons, res);
+        }
+        function schBuildProposal(persons, hab, M, A) {
+            const aft = schCfg.afterStart, minP = +schCfg.minPeople || 0, map = schLabelMap(), REQ = { 'Ferie': 'FERIE', 'Malattia': 'MALATTIA', 'Giorno Libero': 'GIORNO LIBERO' };
+            const legendHas = v => schCfg.legend.some(l => l.v === v);
+            const hol = [0, 1, 2, 3, 4, 5, 6].map(d => isHoliday(schIso(d)));
+            const need = [0, 1, 2, 3, 4, 5, 6].map(d => hol[d] ? 0 : Math.max(schNoCheck(d) ? 0 : minP, Math.round(hab.histWork[d] * 0.8)));
+            const pairs = []; M.forEach(m => A.forEach(a => pairs.push({ m, a, h: schParse(m) + schParse(a) })));
+            const gTop = schTop(hab.glob);
+            const defPair = gTop ? { m: gTop.split('|')[0], a: gTop.split('|')[1] } : (() => { const m = M.slice().sort((x, y) => schParse(y) - schParse(x))[0]; const a = A.slice().sort((x, y) => Math.abs(8 - schParse(m) - schParse(x)) - Math.abs(8 - schParse(m) - schParse(y)))[0]; return { m, a }; })();
+            const rows = {}; schAllStaff().forEach(st => { rows[st.label] = Array.from({ length: 7 }, () => [REST, REST]); });
+            const plan = {}, notes = {}, warn = [];
+            // ---- 1) ferie, permessi, festivi
+            persons.forEach(p => {
+                const h = hab.H[p.key];
+                const top = schTop(h.pairs); let pr = top ? { m: top.split('|')[0], a: top.split('|')[1] } : defPair;
+                if (!legendHas(pr.m) || !legendHas(pr.a)) pr = defPair;
+                const rowFor = [0, 1].map(s => { const t = schTop(h.row[s]); return t && p.labels.includes(t) ? t : p.labels[Math.min(s, p.labels.length - 1)]; });
+                let hmV = schTop(h.hm), haV = schTop(h.ha); if (!legendHas(hmV)) hmV = pr.m; if (!legendHas(haV)) haV = pr.a;
+                const P = plan[p.key] = { p, pr, rowFor, hmV, haV, day: Array(7).fill(null) }; notes[p.key] = [];
+                const reqs = requests.filter(r => r.status === 'Approvato' && (map[r.name] && p.labels.includes(map[r.name])) && r.startDate <= schIso(6) && r.endDate >= schIso(0));
+                for (let d = 0; d < 7; d++) {
+                    if (hol[d]) { P.day[d] = { k: 'hol' }; continue; }
+                    const iso = schIso(d), r = reqs.find(x => x.startDate <= iso && x.endDate >= iso);
+                    if (!r) continue;
+                    if (REQ[r.type]) { P.day[d] = { k: 'abs', v: REQ[r.type] }; notes[p.key].push(typeLabel(r.type) + ' ' + schDmy(schDate(d)).slice(0, 5)); }
+                    else if (r.slot === 'Mattina' || r.slot === 'Pomeriggio') { P.day[d] = { k: 'perm', s: r.slot === 'Mattina' ? 0 : 1 }; notes[p.key].push('½ giornata ' + r.slot.toLowerCase() + ' ' + schDmy(schDate(d)).slice(0, 5)); }
+                }
+            });
+            // ---- 2) quanti giorni pieni / mezze giornate / riposi servono a ognuno
+            const cov = [0, 1, 2, 3, 4, 5, 6].map(d => persons.filter(p => plan[p.key].p.target > 0 && !plan[p.key].day[d]).length);
+            const order = persons.slice().sort((x, y) => (plan[x.key].day.filter(v => !v).length) - (plan[y.key].day.filter(v => !v).length));
+            order.forEach(p => {
+                const P = plan[p.key], free = [0, 1, 2, 3, 4, 5, 6].filter(d => !P.day[d]);
+                const H = schParse(P.pr.m) + schParse(P.pr.a) || 8;
+                let R = p.target;
+                for (let d = 0; d < 7; d++) if (P.day[d] && P.day[d].k === 'perm') R -= P.day[d].s === 0 ? schParse(P.haV) : schParse(P.hmV);
+                if (p.target <= 0) { free.forEach(d => { P.day[d] = { k: 'rest' }; }); return; }
+                // almeno un giorno di riposo a settimana: al massimo 6 giorni con lavoro (contando le mezze giornate di permesso)
+                const permN = P.day.filter(v => v && v.k === 'perm').length, maxW = Math.max(0, Math.min(free.length, 6 - permN));
+                let nFull = Math.max(0, Math.min(maxW, Math.floor((R + 0.01) / H)));
+                const rem = R - nFull * H, hHalf = Math.min(schParse(P.hmV), schParse(P.haV)) || 4;
+                const half = rem >= hHalf * 0.75 && maxW > nFull ? 1 : 0;
+                let nRest = free.length - nFull - half;
+                const h = hab.H[p.key], wk = Math.max(1, h.n);
+                const pick = [];
+                while (nRest-- > 0) {
+                    let best = -1, bs = -1e9;
+                    free.forEach(d => { if (pick.includes(d)) return; const sc = (cov[d] - need[d]) + 2.5 * (h.rest[d] / wk) - 0.01 * d; if (sc > bs) { bs = sc; best = d; } });
+                    if (best < 0) break; pick.push(best); cov[best]--; P.day[best] = { k: 'rest' };
+                }
+                const work = free.filter(d => !pick.includes(d));
+                if (half && work.length) {
+                    let best = work[0], bs = -1e9;
+                    work.forEach(d => { const sc = (cov[d] - need[d]) - 0.01 * d; if (sc > bs) { bs = sc; best = d; } });
+                    const s = cov[best] - need[best] <= 0 ? 1 : (Object.values(h.ha).reduce((a, x) => a + x, 0) > Object.values(h.hm).reduce((a, x) => a + x, 0) ? 1 : 0);
+                    if (s === 0) cov[best]--;
+                    P.day[best] = { k: 'half', s };
+                }
+                work.forEach(d => { if (!P.day[d]) P.day[d] = { k: 'full', m: P.pr.m, a: P.pr.a }; });
+            });
+            // ---- 3) almeno N persone alle 15:00 (cambio la coppia di orari a chi è di pomeriggio)
+            const aftOf = P => d => { const x = P.day[d]; return x && (x.k === 'full' ? x.a : x.k === 'half' && x.s === 1 ? P.haV : x.k === 'perm' && x.s === 0 ? P.haV : ''); };
+            for (let d = 0; d < 7; d++) {
+                if (hol[d] || schNoCheck(d) || !minP) continue;
+                const cnt = () => persons.filter(p => String(aftOf(plan[p.key])(d) || '').indexOf(aft) === 0).length;
+                let c = cnt();
+                if (c >= minP) continue;
+                const cand = persons.filter(p => { const x = plan[p.key].day[d]; return x && x.k === 'full' && String(x.a).indexOf(aft) !== 0; })
+                    .sort((x, y) => Object.keys(hab.H[y.key].pairs).filter(k => k.split('|')[1].indexOf(aft) === 0).length - Object.keys(hab.H[x.key].pairs).filter(k => k.split('|')[1].indexOf(aft) === 0).length);
+                for (const p of cand) {
+                    if (c >= minP) break;
+                    const x = plan[p.key].day[d], hNow = schParse(x.m) + schParse(x.a), own = hab.H[p.key].pairs;
+                    const alt = pairs.filter(q => q.a.indexOf(aft) === 0).sort((q1, q2) => (Math.abs(q1.h - hNow) - Math.abs(q2.h - hNow)) || ((own[q2.m + '|' + q2.a] || 0) - (own[q1.m + '|' + q1.a] || 0)) || ((hab.glob[q2.m + '|' + q2.a] || 0) - (hab.glob[q1.m + '|' + q1.a] || 0)))[0];
+                    if (alt) { x.m = alt.m; x.a = alt.a; c++; }
+                }
+                if (c < minP) warn.push(schDowName(d) + ' ' + schDmy(schDate(d)).slice(0, 5) + ': alle ' + aft + ' ci sono ' + c + ' persone su ' + minP);
+            }
+            // ---- 4) scrivo le celle (chi è su due righe: mattina e pomeriggio nella riga dove li fa di solito)
+            persons.forEach(p => {
+                const P = plan[p.key];
+                for (let d = 0; d < 7; d++) {
+                    const x = P.day[d]; if (!x) continue;
+                    const put = (s, v) => { rows[P.rowFor[s]][d][s] = v; };
+                    if (x.k === 'abs') p.labels.forEach(l => { rows[l][d] = [x.v, x.v]; });
+                    else if (x.k === 'full') { put(0, x.m); put(1, x.a); }
+                    else if (x.k === 'half') put(x.s, x.s === 0 ? P.hmV : P.haV);
+                    else if (x.k === 'perm') { put(x.s, 'PERMESSO'); put(1 - x.s, x.s === 0 ? P.haV : P.hmV); }
+                }
+            });
+            return { rows, plan, notes, warn };
+        }
+        function schDowName(d) { return ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'][d]; }
+        function schProposalReport(persons, res) {
+            let body = '<p>La bozza è nella tabella. <b>Controllala, ritoccala se serve e premi Salva</b> (poi Pubblica). Se non va bene premi <b>↶ Annulla</b>.</p>';
+            if (res.warn.length) body += '<div class="ore-warn">⚠ ' + res.warn.map(esc).join('<br>⚠ ') + '<br>Non ci sono abbastanza persone libere: sistema a mano quei pomeriggi.</div>';
+            body += '<div class="table-responsive"><table class="dc-t prop-t"><thead><tr><th>Persona</th><th>Ore volute</th><th>Ore nella bozza</th><th>Riposi</th><th>Ferie e permessi</th></tr></thead><tbody>';
+            persons.forEach(p => {
+                let h = 0; p.labels.forEach(l => { for (let d = 0; d < 7; d++) h += schHours(l, d); });
+                const P = res.plan[p.key], rest = [0, 1, 2, 3, 4, 5, 6].filter(d => P.day[d] && P.day[d].k === 'rest').map(d => schDowName(d).slice(0, 3));
+                const diff = Math.round((h - p.target) * 100) / 100;
+                body += '<tr><td><b>' + esc(p.name) + '</b></td><td>' + fmtH(p.target) + '</td><td' + (Math.abs(diff) >= 2 && !res.notes[p.key].length ? ' style="color:#b34700;font-weight:800"' : '') + '>' + fmtH(h) + (diff ? ' (' + (diff > 0 ? '+' : '') + fmtH(diff) + ')' : '') + '</td><td>' + (rest.join(', ') || '—') + '</td><td>' + (res.notes[p.key].map(esc).join(', ') || '') + '</td></tr>';
+            });
+            body += '</tbody></table></div>';
+            $('modal').classList.add('wide');
+            showModal({ title: '✨ Bozza pronta', body, okText: 'Ok, la controllo', cancelText: 'Chiudi' });
+        }
+
         /* ================= PRESENZE E ORE SVOLTE ================= */
         let ore = { date: '', people: [], saved: null, wk: {}, dirty: false, busy: false, rep: null };
         const ORE_DN = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
@@ -5254,7 +5553,7 @@
             if (!$('oreMonth').value) $('oreMonth').value = oreToday().slice(0, 7);
             if (!$('oreWeek').value) $('oreWeek').value = oreToday();
             if (!ore.date) ore.date = oreToday();
-            oreLoadDay(ore.date); oreStrip(); oreReport();
+            oreLoadDay(ore.date); oreStrip(); oreReport(); consOpen();
         }
         // orario salvato della settimana (quella aperta nel pannello si prende così com'è)
         async function oreWeek(week) {
@@ -5284,7 +5583,7 @@
                 const plan = slots.map(x => x.v.replace('/', '–') + (labels.length > 1 ? ' (' + (schSecOf(x.l) || x.l) + ')' : '')).join(' · ') || [...other].join(' / ') || 'Riposo';
                 const reqs = requests.filter(r => r.status === 'Approvato' && r.startDate <= iso && r.endDate >= iso && (r.name === name || labels.indexOf(map[r.name]) >= 0));
                 const full = reqs.find(r => r.type !== 'Permesso');
-                const p = { name, rows: labels.length > 1 ? schName(labels[0]) + ' · ' + labels.map(l => schSecOf(l)).join(' + ') : schName(labels[0]), plan, prev, reqs: reqs.map(r => typeLabel(r.type) + (r.slot ? ' (' + r.slot.toLowerCase() + ')' : '')), done: prev, esito: prev > 0 ? 'Svolto' : 'Riposo', nota: '' };
+                const p = { name, labels, rows: labels.length > 1 ? schName(labels[0]) + ' · ' + labels.map(l => schSecOf(l)).join(' + ') : schName(labels[0]), plan, prev, reqs: reqs.map(r => typeLabel(r.type) + (r.slot ? ' (' + r.slot.toLowerCase() + ')' : '')), done: prev, esito: prev > 0 ? 'Svolto' : 'Riposo', nota: '' };
                 if (full && prev > 0) { p.esito = 'Assente'; p.done = 0; p.nota = typeLabel(full.type); }
                 return p;
             });
@@ -5399,6 +5698,146 @@
             if (a === 'pdf') return orePdf();
             if (a === 'repday') return oreGo(b.dataset.d);
         });
+        /* ================= INVIO AL CONSULENTE DEL LAVORO ================= */
+        let cons = null, consInfo = null;
+        const CONS_COD = { 'Ferie': 'F', 'Giorno Libero': 'GL', 'Malattia': 'MAL' };
+        function consDefMonth() { const d = new Date(); if (d.getDate() <= 15) d.setMonth(d.getMonth() - 1, 1); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+        async function consOpen() {
+            if (!$('consMonth').value) $('consMonth').value = consDefMonth();
+            try { consInfo = await jsonp({ action: 'consinfo', password: adminPassword }, 20000); } catch (e) { consInfo = null; }
+            if (consInfo && consInfo.ok && !$('consTo').value) $('consTo').value = consInfo.email || '';
+            consLoad();
+        }
+        // nome con cui la persona compare nelle ore confermate (es. "TONINO" se in orario non è collegato al nome completo)
+        function consNameMap() {
+            const out = {}, map = schLabelMap(), lab2p = {};
+            try { orePeople(null, 0, oreToday()).forEach(p => p.labels.forEach(l => { lab2p[l] = p.name; })); } catch (e) {}
+            Object.keys(map).forEach(n => { if (lab2p[map[n]]) out[n] = lab2p[map[n]]; });
+            return out;
+        }
+        async function consLoad() {
+            const ym = $('consMonth').value || consDefMonth(), y = +ym.slice(0, 4), m = +ym.slice(5, 7);
+            const from = ym + '-01', to = isoOf(new Date(y, m, 0));
+            $('consPrev').innerHTML = '<p class="muted">Preparo il riepilogo…</p>';
+            try {
+                if (!(await oreWaitCfg())) throw new Error('orario non caricato');
+                const d = await jsonp({ action: 'oregiorni', from, to, password: adminPassword }, 30000);
+                if (!d || !d.ok) throw new Error((d && d.error) || 'errore');
+                if (($('consMonth').value || consDefMonth()) !== ym) return;
+                cons = consBuild(ym, from, to, d); consRender();
+            } catch (err) { $('consPrev').innerHTML = '<p class="msg err">Riepilogo non disponibile (' + esc(err && err.message || 'errore') + ').</p>'; }
+        }
+        function consBuild(ym, from, to, d) {
+            const days = []; for (let x = parseISO(from); isoOf(x) <= to; x = addDays(x, 1)) days.push(isoOf(x));
+            const nm = consNameMap(), P = {}, order = [];
+            const get = n => { if (!P[n]) { P[n] = { name: n, prev: 0, done: 0, worked: 0, ferie: 0, gl: 0, perm: 0, mal: 0, abs: 0, proto: [], byDay: {}, codes: {}, linked: false }; order.push(n); } return P[n]; };
+            employees.filter(e => e.active !== false).forEach(e => { get(nm[e.name] || e.name).linked = true; });
+            d.items.forEach(x => {
+                const o = get(x.name); o.prev += x.prev; o.done += x.done; if (x.done > 0) o.worked++;
+                o.byDay[x.date] = x;
+            });
+            const reqs = requests.filter(r => r.status === 'Approvato' && r.startDate <= to && r.endDate >= from);
+            const absList = [];
+            reqs.forEach(r => {
+                const o = get(nm[r.name] || r.name); o.linked = true;
+                const half = r.type === 'Permesso', n = half ? countDays(r.startDate, r.endDate, 'cal', from, to) : countDays(r.startDate, r.endDate, r.type === 'Malattia' ? 'cal' : 'ls', from, to);
+                if (r.type === 'Ferie') o.ferie += n; else if (r.type === 'Giorno Libero') o.gl += n; else if (r.type === 'Malattia') { o.mal += n; if (r.protocol) o.proto.push(r.protocol); } else if (half) o.perm += n;
+                for (let x = parseISO(r.startDate < from ? from : r.startDate); isoOf(x) <= (r.endDate > to ? to : r.endDate); x = addDays(x, 1)) {
+                    const iso = isoOf(x);
+                    if (r.type !== 'Malattia' && !dayCounts(iso, half ? 'cal' : 'ls')) continue;
+                    o.codes[iso] = half ? 'P½' + (r.slot === 'Mattina' ? 'M' : r.slot === 'Pomeriggio' ? 'P' : '') : CONS_COD[r.type] || r.type;
+                }
+                absList.push({ name: o.name, type: typeLabel(r.type), from: r.startDate, to: r.endDate, n, slot: half ? (r.slot || '') : '', proto: r.protocol || '', notes: r.notes || '' });
+            });
+            Object.values(P).forEach(o => { Object.values(o.byDay).forEach(x => { if (x.esito === 'Assente' && !o.codes[x.date]) { o.abs++; o.codes[x.date] = 'A'; } }); o.prev = Math.round(o.prev * 100) / 100; o.done = Math.round(o.done * 100) / 100; });
+            const people = order.map(n => P[n]).filter(o => o.linked || o.done || o.prev).sort((a, b) => a.name.localeCompare(b.name, 'it'));
+            const conf = new Set(d.confirmed), todo = d.planned.filter(x => !conf.has(x) && x <= d.today), future = d.planned.filter(x => !conf.has(x) && x > d.today);
+            const pending = requests.filter(r => r.status === 'In attesa' && r.startDate <= to && r.endDate >= from);
+            const unlinked = people.filter(o => (o.done || o.prev) && !employees.some(e => e.name === o.name)).map(o => o.name);
+            const notes = d.items.filter(x => x.esito !== 'Svolto' || x.nota).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.name.localeCompare(b.name));
+            return { ym, label: MESI[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4), from, to, days, people, absList, todo, future, pending, unlinked, notes,
+                     tot: { done: people.reduce((a, o) => a + o.done, 0), prev: people.reduce((a, o) => a + o.prev, 0) } };
+        }
+        const consCell = (o, iso) => { const x = o.byDay[iso], c = o.codes[iso]; const h = x && x.done > 0 ? fmtH(x.done) : ''; return c && c !== 'A' ? (h ? h + ' ' + c : c) : (c === 'A' ? 'A' : h); };
+        function consRender() {
+            const C = cons, sent = consInfo && consInfo.sent ? consInfo.sent[C.ym] : null;
+            let h = '';
+            if (sent) h += '<div class="ore-status ok">✓ ' + esc(C.label) + ' già inviato il ' + esc(sent.at) + ' da ' + esc(sent.by) + ' a ' + esc(sent.to) + '. Puoi inviarlo di nuovo se hai corretto qualcosa.</div>';
+            if (C.todo.length) h += '<div class="ore-warn">⚠ <b>' + C.todo.length + (C.todo.length === 1 ? ' giorno' : ' giorni') + ' con turni ma ore non confermate</b> (nel file risultano senza ore): ' + C.todo.map(x => '<button type="button" class="btn btn-small btn-del" style="padding:2px 8px;margin:2px" data-ore="repday" data-d="' + x + '">' + scadDmy(x).slice(0, 5) + '</button>').join('') + ' — confermali prima di inviare.</div>';
+            if (C.future.length) h += '<div class="ore-warn">Il mese non è ancora finito: mancano ' + C.future.length + ' giorni di turni.</div>';
+            if (C.pending.length) h += '<div class="ore-warn">⚠ ' + C.pending.length + (C.pending.length === 1 ? ' richiesta è ancora in attesa' : ' richieste sono ancora in attesa') + ' in questo mese (non sono nel file): ' + C.pending.map(r => esc(r.name) + ' ' + esc(typeLabel(r.type))).join(', ') + '.</div>';
+            if (C.unlinked.length) h += '<div class="ore-warn">Nel file compare il nome breve <b>' + C.unlinked.map(esc).join(', ') + '</b>: per avere nome e cognome scrivi in ⚙ Impostazioni orario, es. <b>' + esc(C.unlinked[0]) + ' = COGNOME NOME</b>.</div>';
+            h += '<div class="table-responsive"><table class="ore-grid cons-t"><thead><tr><th>Dipendente</th><th>Ore svolte</th><th>Ore previste</th><th>Giorni lavorati</th><th>Ferie (gg)</th><th>Giorni liberi</th><th>Mezze giornate</th><th>Malattia (gg)</th><th>Assenze non giustif.</th></tr></thead><tbody>' +
+                C.people.map(o => '<tr><td><b>' + esc(o.name) + '</b></td><td><b>' + fmtH(o.done) + '</b></td><td>' + fmtH(o.prev) + '</td><td>' + o.worked + '</td><td>' + (o.ferie || '') + '</td><td>' + (o.gl || '') + '</td><td>' + (o.perm || '') + '</td><td>' + (o.mal || '') + (o.proto.length ? '<small style="display:block">prot. ' + o.proto.map(esc).join(', ') + '</small>' : '') + '</td><td' + (o.abs ? ' class="neg"' : '') + '>' + (o.abs || '') + '</td></tr>').join('') +
+                '<tr class="tot"><td>TOTALE</td><td>' + fmtH(C.tot.done) + '</td><td>' + fmtH(C.tot.prev) + '</td><td></td><td>' + (C.people.reduce((a, o) => a + o.ferie, 0) || '') + '</td><td>' + (C.people.reduce((a, o) => a + o.gl, 0) || '') + '</td><td>' + (C.people.reduce((a, o) => a + o.perm, 0) || '') + '</td><td>' + (C.people.reduce((a, o) => a + o.mal, 0) || '') + '</td><td>' + (C.people.reduce((a, o) => a + o.abs, 0) || '') + '</td></tr></tbody></table></div>' +
+                '<p class="hint-left">Nel file c\'è anche il foglio <b>giorno per giorno</b> (ore e sigle: F = ferie, GL = giorno libero, P½M / P½P = mezza giornata mattina / pomeriggio, MAL = malattia, A = assente) e l\'elenco delle assenze con i protocolli di malattia.</p>';
+            $('consPrev').innerHTML = h;
+        }
+        function consXlsx() {
+            const C = cons, wd = iso => ORE_DN[parseISO(iso).getDay()].slice(0, 3);
+            return buildXlsxMulti([
+                { name: 'Riepilogo', header: ['Dipendente', 'Ore svolte', 'Ore previste', 'Differenza', 'Giorni lavorati', 'Ferie (giorni)', 'Giorni liberi', 'Mezze giornate permesso', 'Malattia (giorni)', 'Protocolli malattia', 'Assenze non giustificate'],
+                  widths: [30, 11, 12, 11, 14, 13, 12, 22, 16, 26, 22],
+                  rows: C.people.map(o => [o.name, o.done, o.prev, Math.round((o.done - o.prev) * 100) / 100, o.worked, o.ferie, o.gl, o.perm, o.mal, o.proto.join(', '), o.abs])
+                    .concat([['TOTALE', Math.round(C.tot.done * 100) / 100, Math.round(C.tot.prev * 100) / 100, '', '', C.people.reduce((a, o) => a + o.ferie, 0), C.people.reduce((a, o) => a + o.gl, 0), C.people.reduce((a, o) => a + o.perm, 0), C.people.reduce((a, o) => a + o.mal, 0), '', C.people.reduce((a, o) => a + o.abs, 0)]]) },
+                { name: 'Giorno per giorno', header: ['Dipendente'].concat(C.days.map(x => wd(x) + ' ' + x.slice(8, 10)), ['Totale ore']), widths: [30].concat(C.days.map(() => 8), [11]),
+                  rows: C.people.map(o => [o.name].concat(C.days.map(x => { const v = consCell(o, x); const n = Number(String(v).replace(',', '.')); return v !== '' && isFinite(n) ? n : v; }), [o.done])) },
+                { name: 'Assenze', header: ['Dipendente', 'Tipo', 'Dal', 'Al', 'Giorni nel mese', 'Fascia', 'Protocollo malattia', 'Note'], widths: [30, 16, 12, 12, 15, 12, 22, 40],
+                  rows: C.absList.sort((a, b) => a.name.localeCompare(b.name, 'it') || (a.from < b.from ? -1 : 1)).map(a => [a.name, a.type, { date: a.from }, { date: a.to }, a.n, a.slot, a.proto, a.notes]) },
+                { name: 'Note sulle ore', header: ['Data', 'Dipendente', 'Ore previste', 'Ore svolte', 'Esito', 'Nota'], widths: [12, 30, 12, 11, 14, 50],
+                  rows: C.notes.map(x => [{ date: x.date }, x.name, x.prev, x.done, x.esito, x.nota]) },
+                { name: 'Legenda', header: ['Sigla', 'Significato'], widths: [10, 60], rows: [['8', 'ore lavorate (confermate la sera)'], ['F', 'ferie'], ['GL', 'giorno libero'], ['P½M', 'mezza giornata di permesso - mattina'], ['P½P', 'mezza giornata di permesso - pomeriggio'], ['MAL', 'malattia'], ['A', 'assente senza richiesta'], ['', 'Periodo: ' + C.label + (C.todo.length ? ' - ATTENZIONE: giorni non confermati: ' + C.todo.map(scadDmy).join(', ') : '')]] }
+            ]);
+        }
+        function consPdf() {
+            const C = cons, doc = pdfDoc('HR Orion - Presenze ' + C.label);
+            doc.line('Unieuro Reggio Calabria - riepilogo presenze per il consulente del lavoro');
+            doc.kpis([[fmtH(C.tot.done) + ' h', 'Ore svolte'], [String(C.people.reduce((a, o) => a + o.ferie, 0)), 'Giorni di ferie'], [String(C.people.reduce((a, o) => a + o.perm, 0)), 'Mezze giornate'], [String(C.people.reduce((a, o) => a + o.mal, 0)), 'Giorni di malattia']]);
+            if (C.todo.length) doc.line('ATTENZIONE - giorni con turni ma ore non confermate: ' + C.todo.map(scadDmy).join(', '));
+            doc.title('Riepilogo per dipendente');
+            doc.table([{ t: 'Dipendente', w: 26 }, { t: 'Ore svolte', w: 9, a: 'r' }, { t: 'Previste', w: 9, a: 'r' }, { t: 'Giorni lav.', w: 9, a: 'r' }, { t: 'Ferie gg', w: 8, a: 'r' }, { t: 'G. liberi', w: 8, a: 'r' }, { t: 'Mezze g.', w: 8, a: 'r' }, { t: 'Malattia gg', w: 9, a: 'r' }, { t: 'Protocolli', w: 16 }, { t: 'Assenze', w: 8, a: 'r' }],
+                C.people.map(o => ({ cells: [o.name, fmtH(o.done), fmtH(o.prev), String(o.worked), String(o.ferie || ''), String(o.gl || ''), String(o.perm || ''), String(o.mal || ''), o.proto.join(', '), String(o.abs || '')] }))
+                    .concat([{ cells: ['TOTALE', fmtH(C.tot.done), fmtH(C.tot.prev), '', String(C.people.reduce((a, o) => a + o.ferie, 0) || ''), String(C.people.reduce((a, o) => a + o.gl, 0) || ''), String(C.people.reduce((a, o) => a + o.perm, 0) || ''), String(C.people.reduce((a, o) => a + o.mal, 0) || ''), '', String(C.people.reduce((a, o) => a + o.abs, 0) || '')], bold: true, fill: '#dbe4f5' }]));
+            doc.title('Giorno per giorno (F ferie, GL giorno libero, P½M/P½P mezza giornata, MAL malattia, A assente)');
+            doc.table([{ t: 'Dipendente', w: 9 }].concat(C.days.map(x => ({ t: x.slice(8, 10), w: 2.4, a: 'c' })), [{ t: 'Tot', w: 3, a: 'r' }]),
+                C.people.map(o => ({ cells: [o.name].concat(C.days.map(x => consCell(o, x)), [fmtH(o.done)]) })));
+            if (C.absList.length) {
+                doc.title('Assenze del mese');
+                doc.table([{ t: 'Dipendente', w: 24 }, { t: 'Tipo', w: 14 }, { t: 'Dal', w: 10 }, { t: 'Al', w: 10 }, { t: 'Giorni', w: 7, a: 'r' }, { t: 'Fascia', w: 10 }, { t: 'Protocollo', w: 16 }],
+                    C.absList.map(a => ({ cells: [a.name, a.type, scadDmy(a.from), scadDmy(a.to), String(a.n), a.slot, a.proto] })));
+            }
+            return doc.build();
+        }
+        const consFile = ext => 'presenze_' + cons.ym + '.' + ext;
+        const blobB64 = b => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(b); });
+        async function consSend() {
+            const C = cons; if (!C) return;
+            const to = $('consTo').value.trim();
+            if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}([;,]\s*[^@\s]+@[^@\s]+\.[a-z]{2,})*$/i.test(to)) { toast('Scrivi l\'email del consulente (es. studio@consulente.it).', 6000); $('consTo').focus(); return; }
+            const warn = (C.todo.length ? '<p class="msg err">⚠ Ci sono ' + C.todo.length + ' giorni con ore non confermate.</p>' : '') + (C.pending.length ? '<p class="msg err">⚠ Ci sono richieste ancora in attesa in questo mese.</p>' : '');
+            const ok = await showModal({ title: 'Inviare le presenze al consulente?', okText: '📧 Sì, invia', body: '<p>Mese: <b>' + esc(C.label) + '</b><br>A: <b>' + esc(to) + '</b> (copia a te)<br>Allegati: Excel + PDF · ' + C.people.length + ' dipendenti · ' + fmtH(C.tot.done) + ' ore svolte</p>' + warn });
+            if (!ok) return;
+            const btn = $('consSend'); btn.disabled = true; btn.textContent = 'Invio…';
+            try {
+                const [x, p] = await Promise.all([blobB64(consXlsx()), blobB64(consPdf())]);
+                const tok = Date.now() + '' + Math.floor(Math.random() * 1e4);
+                const done = await schPostVerified({ op: 'consmail', to, month: C.ym, xlsx: x, pdf: p, note: $('consNote').value.trim(), tok }, async () => {
+                    const d = await jsonp({ action: 'consinfo', password: adminPassword }, 15000);
+                    if (d && d.ok && d.sent[C.ym] && d.sent[C.ym].tok === tok) { consInfo = d; return true; } return false;
+                });
+                if (done) { toast('Presenze di ' + C.label + ' inviate a ' + to + '.', 7000); consRender(); }
+                else toast('Invio non confermato: controlla la connessione e riprova.', 8000);
+            } catch (e) { toast('Invio non riuscito: ' + (e && e.message || 'errore'), 8000); }
+            btn.disabled = false; btn.textContent = '📧 Invia al consulente';
+        }
+        $('consMonth').addEventListener('change', consLoad);
+        $('consBox').addEventListener('click', e => {
+            const b = e.target.closest('[data-cons]'); if (!b || !cons) return;
+            if (b.dataset.cons === 'xlsx') saveBlobAdmin(consXlsx(), consFile('xlsx'));
+            if (b.dataset.cons === 'pdf') saveBlobAdmin(consPdf(), consFile('pdf'));
+            if (b.dataset.cons === 'send') consSend();
+        });
+
         async function oreConfirm() {
             if (ore.busy) return;
             const iso = ore.date;
