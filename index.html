@@ -811,7 +811,7 @@
     </div>
 
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw391ARSRtIUa2SxVVkKvE6uMPn62Jm_rsEpONg9Fno0Gj81Pf0UaoHD_OiaMzlb35M/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzWvRxiR7M15tpTxnSx-KGVrnAzKdovPc1LkyGI6VJg0yI1WmEAVdEO_e1rRIdQK-U/exec";
 
         // Chiamata verso Google Script: prima via JSONP (tag script), se non va via fetch (piano B)
         function jsonpOnce(params, timeoutMs) {
@@ -1395,8 +1395,11 @@
             $('bpList').innerHTML = h;
         }
         function bpRow(x) {
+            const y = esc(x.month.slice(0, 4));
             const t = x.kind === 'Busta paga' ? '<b>' + esc(bpLab(x.month)) + '</b> · Busta paga'
-                    : x.kind === 'CU' ? '<b>CU ' + esc(x.month.slice(0, 4)) + '</b> · Certificazione Unica'
+                    : x.kind === 'CU' ? '<b>CU ' + y + '</b> · Certificazione Unica'
+                    : x.kind === 'Tredicesima' ? '<b>Tredicesima ' + y + '</b> · 13ª mensilità'
+                    : x.kind === 'Quattordicesima' ? '<b>Quattordicesima ' + y + '</b> · 14ª mensilità'
                     : '<b>' + esc(x.kind) + '</b> · ' + esc(bpLab(x.month));
             return `<div class="bp-item ${x.seen ? '' : 'new'}" data-id="${esc(x.id)}">
                     <div>${t}${x.seen ? '' : ' <span class="badge badge-pending">Nuova</span>'}
@@ -1424,7 +1427,7 @@
                 else {
                     const bin = atob(d.data), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
                     const blob = new Blob([u], { type: 'application/pdf' }), url = URL.createObjectURL(blob);
-                    const fname = (x.kind + ' ' + bpLab(x.month)).replace(/\s+/g, '_') + '.pdf';
+                    const fname = (x.kind === 'Busta paga' || x.kind === 'Altro' ? x.kind + ' ' + bpLab(x.month) : x.kind + ' ' + x.month.slice(0, 4)).replace(/\s+/g, '_') + '.pdf';
                     const a = document.createElement('a'); a.href = url; a.rel = 'noopener';
                     if (b.dataset.bp === 'dl') a.download = fname; else a.target = '_blank';
                     document.body.appendChild(a); a.click(); a.remove();
