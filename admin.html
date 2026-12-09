@@ -703,6 +703,11 @@
         .bp-send-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
         .bp-send-row .btn { width: auto; }
         .bp-prog { font-weight: 800; color: var(--unieuro-blue-dark); }
+        .bp-years { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 4px; }
+        .bp-ytile { display: grid; grid-template-columns: auto auto; column-gap: 8px; align-items: center; border: 2px solid var(--border); background: #f4f7fc; border-radius: 12px; padding: 8px 14px; cursor: pointer; font: inherit; text-align: left; color: var(--unieuro-blue-dark); }
+        .bp-ytile span { grid-row: span 2; font-size: 1.5rem; } .bp-ytile b { font-size: 1rem; } .bp-ytile small { color: #6b7685; font-weight: 700; }
+        .bp-ytile.on { border-color: var(--unieuro-orange); background: #fff1e6; }
+        body.dark .bp-ytile { background: #131c2a; color: #e8edf5; } body.dark .bp-ytile.on { background: #3a2410; }
         .bp-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 6px 0 12px; }
         body.dark .bp-q { background: #1d2738; } body.dark .bp-q.ok { background: #12301c; } body.dark .bp-q.err { background: #3a1419; }
         @media (max-width: 1100px) { .bp-q { grid-template-columns: 1fr 1fr; } .bp-q .bp-fn { grid-column: 1 / -1; } }
@@ -1421,7 +1426,7 @@
                         <h2>Carica buste paga</h2>
                         <button type="button" class="btn btn-small btn-tool" id="bpReload">Aggiorna</button>
                     </div>
-                    <p class="hint-left">Dai ai PDF un nome con <b>nome e cognome del dipendente, mese e anno</b> (es. <i>CAPONE DANIELE NOVEMBRE 2026.pdf</i> oppure <i>Rodi_Giorgio_11_2026.pdf</i>; se c'è scritto "tredicesima" o "CU" lo riconosco). Trascinali qui tutti insieme: riconosco io dipendente, mese e anno di ognuno, tu controlli l'elenco e confermi. Ognuno vede <b>solo le proprie</b> buste paga e riceve un avviso. Se ricarichi lo stesso mese per la stessa persona, viene sostituita.</p>
+                    <p class="hint-left">Dai ai PDF un nome con <b>nome e cognome del dipendente, mese e anno</b> (es. <i>CAPONE DANIELE NOVEMBRE 2026.pdf</i> oppure <i>Rodi_Giorgio_11_2026.pdf</i>). Per gli altri documenti basta nome, cognome, tipo e anno: <i>CAPONE DANIELE 13 MENSILITA 2026.pdf</i>, <i>CAPONE DANIELE 14 MENSILITA 2026.pdf</i>, <i>CAPONE DANIELE CU 2025.pdf</i>. Ogni documento va nella cartella del suo anno. Trascinali qui tutti insieme: riconosco io dipendente, mese e anno di ognuno, tu controlli l'elenco e confermi. Ognuno vede <b>solo le proprie</b> buste paga e riceve un avviso. Se ricarichi lo stesso mese per la stessa persona, viene sostituita.</p>
                     <label class="bp-drop" id="bpDrop" for="bpFiles">
                         <input type="file" id="bpFiles" accept="application/pdf,.pdf" multiple hidden>
                         <b>📂 Trascina qui i PDF</b><span>oppure clicca per sceglierli (anche tutti insieme)</span>
@@ -1443,6 +1448,7 @@
                     <div class="dot-head">
                         <h2>Buste paga caricate <span class="count" id="bpCount">0</span></h2>
                     </div>
+                    <div class="bp-years" id="bpYears"></div>
                     <div class="filters-grid bp-filters">
                         <div><label for="bpYearF">Anno</label><select id="bpYearF"></select></div>
                         <div><label for="bpMonthF">Mese</label><select id="bpMonthF"></select></div>
@@ -1451,7 +1457,7 @@
                     <div class="rf-info" id="bpMissing" hidden></div>
                     <div class="table-responsive">
                         <table>
-                            <thead><tr><th>Mese</th><th>Dipendente</th><th>Tipo</th><th>Caricata il</th><th>Vista dal dipendente</th><th>Azioni</th></tr></thead>
+                            <thead><tr><th>Documento</th><th>Dipendente</th><th>Tipo</th><th>Caricata il</th><th>Vista dal dipendente</th><th>Azioni</th></tr></thead>
                             <tbody id="bpBody"></tbody>
                         </table>
                     </div>
@@ -1557,7 +1563,7 @@
     <div id="toast" class="toast" hidden></div>
 
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw391ARSRtIUa2SxVVkKvE6uMPn62Jm_rsEpONg9Fno0Gj81Pf0UaoHD_OiaMzlb35M/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzWvRxiR7M15tpTxnSx-KGVrnAzKdovPc1LkyGI6VJg0yI1WmEAVdEO_e1rRIdQK-U/exec";
 
         // Chiamata verso Google Script: prima via JSONP (tag script), se non va via fetch (piano B)
         function jsonpOnce(params, timeoutMs) {
@@ -2667,13 +2673,18 @@
             }
             return year && month ? year + '-' + pad2(month) : '';
         }
+        // "13 MENSILITA 2026", "13a mensilità", "tredicesima", "14 MENSILITA", "CU 2025"
         function bpGuessKind(fname) {
             const f = bpNorm(fname);
-            if (/ (TREDICESIMA|13ESIMA|13A|13MA|XIII) /.test(f)) return 'Tredicesima';
-            if (/ (QUATTORDICESIMA|14ESIMA|14A|14MA|XIV) /.test(f)) return 'Quattordicesima';
+            const mens = n => new RegExp(' ' + n + ' ?(A|MA|O|ESIMA)? MENS[A-Z]* | MENS[A-Z]* ' + n + ' ?(A|MA|ESIMA)? ').test(f);
+            if (/ (TREDICESIMA|13ESIMA|13A|13MA|XIII) /.test(f) || mens(13)) return 'Tredicesima';
+            if (/ (QUATTORDICESIMA|14ESIMA|14A|14MA|XIV) /.test(f) || mens(14)) return 'Quattordicesima';
             if (/ (CU|CUD|CERTIFICAZIONE UNICA) /.test(f)) return 'CU';
             return '';
         }
+        // etichetta: "Novembre 2026", ma "Tredicesima 2026", "Quattordicesima 2026", "CU 2025"
+        function bpDocLabel(x) { return x.kind === 'Busta paga' || x.kind === 'Altro' ? bpMonthLabel(x.month) : x.kind + ' ' + String(x.month).slice(0, 4); }
+        const BP_KO = ['Busta paga', 'Tredicesima', 'Quattordicesima', 'CU', 'Altro'];
         function bpFillFilters() {
             const yNow = String(new Date().getFullYear());
             const years = [...new Set(bp.items.map(x => x.month.slice(0, 4)).concat([yNow]))].sort().reverse();
@@ -2686,11 +2697,16 @@
         function renderBp() {
             bpFillFilters();
             const y = $('bpYearF').value, m = $('bpMonthF').value, emp = $('bpEmpF').value;
-            const list = bp.items.filter(x => x.month.slice(0, 4) === y && (!m || x.month.slice(5, 7) === m) && (emp === 'ALL' || x.name === emp));
+            const list = bp.items.filter(x => x.month.slice(0, 4) === y && (!m || x.month.slice(5, 7) === m) && (emp === 'ALL' || x.name === emp))
+                .sort((a, b) => a.month < b.month ? 1 : a.month > b.month ? -1 : BP_KO.indexOf(a.kind) - BP_KO.indexOf(b.kind) || a.name.localeCompare(b.name, 'it'));
+            // cartelle degli anni, come sul Drive e nell'app dei dipendenti
+            const ys = [...new Set(bp.items.map(x => x.month.slice(0, 4)).concat([y]))].sort().reverse();
+            $('bpYears').innerHTML = ys.map(yy => { const n = bp.items.filter(x => x.month.slice(0, 4) === yy && (emp === 'ALL' || x.name === emp)).length;
+                return '<button type="button" class="bp-ytile' + (yy === y ? ' on' : '') + '" data-bpy="' + yy + '"><span>📁</span><b>Anno ' + yy + '</b><small>' + n + (n === 1 ? ' documento' : ' documenti') + '</small></button>'; }).join('');
             $('bpCount').textContent = list.length;
             $('bpBody').innerHTML = list.length ? list.map(x => `
                 <tr data-id="${esc(x.id)}">
-                    <td data-label="Mese"><strong>${esc(bpMonthLabel(x.month))}</strong></td>
+                    <td data-label="Documento"><strong>${esc(bpDocLabel(x))}</strong></td>
                     <td data-label="Dipendente"><strong>${esc(x.name)}</strong></td>
                     <td data-label="Tipo">${esc(x.kind)}</td>
                     <td data-label="Caricata il">${esc(x.at)}<div class="dot-req-meta">da ${esc(x.by)} · ${esc(x.kb)} KB</div></td>
@@ -2708,6 +2724,7 @@
             } else $('bpMissing').hidden = true;
         }
         ['bpYearF', 'bpMonthF', 'bpEmpF'].forEach(id => $(id).addEventListener('change', renderBp));
+        $('bpYears').addEventListener('click', e => { const b = e.target.closest('[data-bpy]'); if (!b) return; $('bpYearF').value = b.dataset.bpy; $('bpMonthF').value = ''; renderBp(); });
         $('bpReload').addEventListener('click', () => loadBp(false));
         function renderBpQueue() {
             $('bpSendRow').hidden = !bpQueue.length;
@@ -2736,7 +2753,7 @@
                 if (f.size > BP_MAX) { toast(f.name + ': troppo grande (max 8 MB).', 5000); return; }
                 if (bpQueue.some(q => q.file.name === f.name && q.file.size === f.size && q.state !== 'ok')) return;
                 const g = bpGuess(f.name), k = bpGuessKind(f.name);
-                let m = bpGuessMonth(f.name);
+                let m = k === 'CU' || (k && !BP_MN.some(n => n.some(t => bpNorm(f.name).indexOf(' ' + t + ' ') >= 0))) ? '' : bpGuessMonth(f.name);   // per 13ª, 14ª e CU basta l'anno
                 if (!m && k) { const y = (bpNorm(f.name).match(/ (20\d{2}) /) || [])[1]; if (y) m = y + (k === 'Quattordicesima' ? '-07' : '-12'); }   // "Tredicesima 2026", "CU 2025"
 
                 bpQueue.push({ file: f, emp: g.emp, empAuto: !!g.emp, empSure: g.sure, month: m || defMonth, monthAuto: !!m, kind: k || defKind });
@@ -2768,7 +2785,7 @@
             const dupKeys = todo.map(keyOf).filter((k, i, a) => a.indexOf(k) !== i);
             const rows = todo.map(q => {
                 const repl = bp.items.some(x => x.name === q.emp && x.month === q.month && x.kind === q.kind);
-                return `<tr><td><b>${esc(q.emp)}</b></td><td>${esc(q.kind)} ${esc(bpMonthLabel(q.month))}</td><td>${repl ? '<b style="color:#b45f00">sostituisce quella già caricata</b>' : 'nuova'}${dupKeys.includes(keyOf(q)) ? ' · <b style="color:#c00000">doppione nell\'elenco</b>' : ''}</td></tr>`;
+                return `<tr><td><b>${esc(q.emp)}</b></td><td>${esc(q.kind === 'Busta paga' ? 'Busta paga ' + bpMonthLabel(q.month) : bpDocLabel(q))}</td><td>${repl ? '<b style="color:#b45f00">sostituisce quella già caricata</b>' : 'nuova'}${dupKeys.includes(keyOf(q)) ? ' · <b style="color:#c00000">doppione nell\'elenco</b>' : ''}</td></tr>`;
             }).join('');
             $('modal').classList.add('wide');
             const ok = await showModal({ title: 'Confermi il caricamento?', okText: 'Sì, carica ' + todo.length + (todo.length === 1 ? ' busta paga' : ' buste paga'), okClass: 'btn-success',
@@ -2802,7 +2819,7 @@
             const b = e.target.closest('[data-bpa]'); if (!b) return;
             const x = bp.items.find(i => i.id === b.closest('tr').dataset.id); if (!x) return;
             if (b.dataset.bpa === 'del') {
-                const ok = await showModal({ title: 'Eliminare la busta paga?', body: `<p><b>${esc(x.kind)} ${esc(bpMonthLabel(x.month))}</b> di <b>${esc(x.name)}</b>. Sparisce dall'app del dipendente e il PDF va nel cestino di Drive.</p>`, okText: 'Elimina', okClass: 'btn-danger' });
+                const ok = await showModal({ title: 'Eliminare la busta paga?', body: `<p><b>${esc(x.kind === 'Busta paga' ? 'Busta paga ' + bpMonthLabel(x.month) : bpDocLabel(x))}</b> di <b>${esc(x.name)}</b>. Sparisce dall'app del dipendente e il PDF va nel cestino di Drive.</p>`, okText: 'Elimina', okClass: 'btn-danger' });
                 if (!ok) return;
                 try { const d = await jsonp({ action: 'bpdel', id: x.id, password: adminPassword }, 20000); if (d && d.ok) { toast('Busta paga eliminata.'); loadBp(true); } else toast((d && d.error) || 'Non eliminata.'); }
                 catch (err) { toast('Non eliminata: controlla la connessione.'); }
