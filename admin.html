@@ -5405,18 +5405,19 @@
         }
         const schTop = o => Object.keys(o).sort((a, b) => o[b] - o[a])[0] || '';
         /* regole del negozio per la bozza (ricordate nelle impostazioni orario) */
-        const PROP_DEF = { mgr: ['CAPONE DANIELE', 'MORABITO GIUSEPPE', "D'AGOSTINO DOMENICO", 'DANIELE', 'PEPPE M', 'DOMENICO'], from16: ['PLUTINO ANTONINO', 'TONINO'], noPm: { 'OPANASENKO POLINA': [2, 4], 'POLINA': [2, 4] } };
+        const PROP_DEF = { mgr: ['CAPONE DANIELE', 'MORABITO GIUSEPPE', "D'AGOSTINO DOMENICO", 'DANIELE', 'PEPPE M', 'DOMENICO'], from16: ['PLUTINO ANTONINO', 'TONINO'], noPm: { 'OPANASENKO POLINA': [2, 4], 'POLINA': [2, 4] }, half: ['OPANASENKO POLINA', 'POLINA'] };
         function propSettings(persons, hab) {
             const S = JSON.parse(JSON.stringify(schCfg.prop || {}));
-            S.rules = Object.assign({ sunday: true, mgr: true, cassa: (schCfg.sections.find(s => /CASSA/i.test(s.name)) || {}).name || '' }, S.rules || {});
+            S.rules = Object.assign({ sunday: true, mgr: true, max15: (+schCfg.minPeople || 4) + 1, cassa: (schCfg.sections.find(s => /CASSA/i.test(s.name)) || {}).name || '' }, S.rules || {});
             S.people = S.people || {};
             persons.forEach(p => {
-                if (S.people[p.name]) return;
                 const ids = [p.emp, p.name], h = hab.H[p.key];
+                if (S.people[p.name]) { if (S.people[p.name].half === undefined) { S.people[p.name].half = ids.some(x => PROP_DEF.half.includes(x)); if (S.people[p.name].half && S.people[p.name].t > 28) S.people[p.name].t = 27; } return; }
                 const avg = h.weeks.length ? Math.round(h.weeks.reduce((a, x) => a + x, 0) / h.weeks.length * 2) / 2 : 40;
                 const t = schCfg.targets && schCfg.targets[p.name] !== undefined ? schCfg.targets[p.name] : avg;
                 S.people[p.name] = { t: Math.min(t, 40), mgr: ids.some(x => PROP_DEF.mgr.includes(x)), from16: ids.some(x => PROP_DEF.from16.includes(x)),
-                    noPm: (ids.map(x => PROP_DEF.noPm[x]).find(x => x) || []).slice() };
+                    noPm: (ids.map(x => PROP_DEF.noPm[x]).find(x => x) || []).slice(), half: ids.some(x => PROP_DEF.half.includes(x)) };
+                if (S.people[p.name].half && S.people[p.name].t > 28) S.people[p.name].t = 27;
             });
             return S;
         }
@@ -5437,17 +5438,18 @@
                 '<label><input type="checkbox" id="prSun"' + (S.rules.sunday ? ' checked' : '') + '> Domenica libera per tutti</label>' +
                 '<label><input type="checkbox" id="prMgr"' + (S.rules.mgr ? ' checked' : '') + '> Almeno un responsabile all\'<b>apertura (09:00)</b> e alla <b>chiusura (20:00)</b></label>' +
                 '<label>Cassa sempre coperta, a turno (mattina e pomeriggio): <select id="prCassa"><option value="">— nessuna regola —</option>' + schCfg.sections.map(s => '<option' + (s.name === S.rules.cassa ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select></label>' +
-                '<span>Tutti hanno <b>almeno un giorno di riposo</b> dal lunedì al sabato · almeno <b>' + schCfg.minPeople + ' persone alle ' + esc(schCfg.afterStart) + '</b></span></div>' +
-                '<div class="table-responsive"><table class="dc-t prop-t"><thead><tr><th>Persona</th><th>Ore settimanali</th><th>Responsabile</th><th>Pomeriggio dalle 16:00</th><th>Pomeriggi in cui NON c\'è</th></tr></thead><tbody>' +
+                '<label>Alle ' + esc(schCfg.afterStart) + ': almeno <b>' + schCfg.minPeople + '</b> persone e al massimo <input type="number" id="prMax" min="' + schCfg.minPeople + '" max="20" value="' + S.rules.max15 + '" style="width:64px"> — chi entra alle ' + esc(schCfg.afterStart) + ' la mattina esce alle 12:00 o entra alle 10:00</label>' +
+                '<span>Massimo <b>9 ore</b> al giorno · tutti hanno <b>almeno un giorno di riposo</b> dal lunedì al sabato (tranne chi fa sempre mezza giornata)</span></div>' +
+                '<div class="table-responsive"><table class="dc-t prop-t"><thead><tr><th>Persona</th><th>Ore settimanali</th><th>Responsabile</th><th>Pomeriggio dalle 16:00</th><th>Sempre mezza giornata</th><th>Pomeriggi in cui NON c\'è</th></tr></thead><tbody>' +
                 persons.map((p, i) => { const q = S.people[p.name]; return '<tr data-pi="' + i + '"><td><b>' + esc(p.name) + '</b>' + (p.labels.length > 1 ? '<small>' + p.labels.map(l => esc(schSecOf(l))).join(' + ') + '</small>' : '') + '</td>' +
                     '<td><input type="number" min="0" max="48" step="0.5" class="pr-t" value="' + q.t + '"></td>' +
-                    '<td><input type="checkbox" class="pr-m"' + (q.mgr ? ' checked' : '') + '></td><td><input type="checkbox" class="pr-16"' + (q.from16 ? ' checked' : '') + '></td>' +
+                    '<td><input type="checkbox" class="pr-m"' + (q.mgr ? ' checked' : '') + '></td><td><input type="checkbox" class="pr-16"' + (q.from16 ? ' checked' : '') + '></td><td><input type="checkbox" class="pr-h"' + (q.half ? ' checked' : '') + '></td>' +
                     '<td class="pr-days">' + DN.map((n, d) => '<label title="' + schDowName(d) + '"><input type="checkbox" class="pr-np" data-d="' + d + '"' + (q.noPm.includes(d) ? ' checked' : '') + '>' + n + '</label>').join('') + '</td></tr>'; }).join('') +
                 '</tbody></table></div><p class="hint-left">Tutto quello che imposti qui viene ricordato per le prossime settimane. Metti <b>0 ore</b> per chi non deve lavorare.</p>';
             $('modal').classList.add('wide');
             const got = await showModal({ title: '✨ Proponi settimana', okText: 'Prepara la bozza', body,
-                collect: () => ({ rules: { sunday: $('prSun').checked, mgr: $('prMgr').checked, cassa: $('prCassa').value },
-                    people: [...document.querySelectorAll('.prop-t tbody tr')].map(tr => ({ t: Math.max(0, Math.min(48, oreNum(tr.querySelector('.pr-t').value))), mgr: tr.querySelector('.pr-m').checked, from16: tr.querySelector('.pr-16').checked,
+                collect: () => ({ rules: { sunday: $('prSun').checked, mgr: $('prMgr').checked, cassa: $('prCassa').value, max15: Math.max(+schCfg.minPeople || 0, Math.round(oreNum($('prMax').value)) || 5) },
+                    people: [...document.querySelectorAll('.prop-t tbody tr')].map(tr => ({ t: Math.max(0, Math.min(48, oreNum(tr.querySelector('.pr-t').value))), mgr: tr.querySelector('.pr-m').checked, from16: tr.querySelector('.pr-16').checked, half: tr.querySelector('.pr-h').checked,
                         noPm: [...tr.querySelectorAll('.pr-np')].filter(c => c.checked).map(c => +c.dataset.d) })) }),
                 validate: v => v.rules.mgr && !v.people.some(x => x.mgr) ? 'Segna almeno un responsabile (o togli la regola).' : '' });
             if (!got) return;
@@ -5465,7 +5467,7 @@
            2) poi scelgo gli orari precisi (09–13/16–20 oppure 09–12/15–20…) per apertura, chiusura e persone alle 15:00
            3) chi è su due righe (VITALIANO) va in cassa quando la cassa è scoperta, altrimenti nell'altra sezione */
         function schBuildProposal(persons, hab, S) {
-            const R = S.rules, aft = schCfg.afterStart || '15:00', minP = +schCfg.minPeople || 0, map = schLabelMap();
+            const R = S.rules, aft = schCfg.afterStart || '15:00', minP = +schCfg.minPeople || 0, max15 = Math.max(minP, +R.max15 || minP + 1), map = schLabelMap();
             const REQ = { 'Ferie': 'FERIE', 'Malattia': 'MALATTIA', 'Giorno Libero': 'GIORNO LIBERO' };
             const has = v => schCfg.legend.some(l => l.v === v), pick = (...vs) => vs.find(has);
             const Lv = schCfg.legend.map(l => l.v), M = Lv.filter(v => schHalfOf(v) === 0), A = Lv.filter(v => schHalfOf(v) === 1);
@@ -5480,12 +5482,11 @@
             const notes = {}, fix = persons.map(() => Array(7).fill(null));
             const info = persons.map((p, i) => {
                 const q = S.people[p.name], h = hab.H[p.key];
-                const top = schTop(h.pairs), pr = top && top.split('|').every(has) ? top.split('|') : [M9, A16];
-                const hFull = schParse(pr[0]) + schParse(pr[1]) || 8;
+                const pr = [M9, A16], hFull = Math.min(9, schParse(M9) + schParse(A16)) || 8;
                 const halves = Object.values(h.hm).reduce((a, x) => a + x, 0) + Object.values(h.ha).reduce((a, x) => a + x, 0), fulls = Object.values(h.pairs).reduce((a, x) => a + x, 0);
                 const cas = p.labels.filter(isCassa), other = p.labels.filter(l => !isCassa(l));
                 notes[p.key] = [];
-                return { p, q, pr, hFull, hM: schParse(M9), hA: schParse(q.from16 ? A16 : A15), halfLover: halves > fulls, cassaOnly: cas.length && !other.length, cassaFlex: cas.length && other.length, cas, other };
+                return { p, q, pr, hFull, hM: schParse(M9), hA: schParse(q.from16 ? A16 : A15), halfLover: q.half || halves > fulls, cassaOnly: cas.length && !other.length, cassaFlex: cas.length && other.length, cas, other };
             });
             // giorni bloccati: festivi, domenica, ferie/malattia, mezze giornate di permesso
             persons.forEach((p, i) => {
@@ -5501,23 +5502,25 @@
             // stati: 0 riposo, 1 giornata intera, 2 mattina, 3 pomeriggio
             const opts = (i, d) => { const f = fix[i][d], npm = info[i].q.noPm.includes(d);
                 if (f && f.k === 'perm') return f.s === 0 ? (npm ? [0] : [0, 3]) : [0, 2];
-                if (f) return null; return npm ? [0, 2] : [0, 1, 2, 3]; };
+                if (f) return null; if (info[i].q.half && d < 6) return npm ? [2] : [2, 3]; return npm ? [0, 2] : [0, 1, 2, 3]; };
             const hrs = (i, st) => st === 1 ? info[i].hFull : st === 2 ? info[i].hM : st === 3 ? info[i].hA : 0;
             const amOf = st => st === 1 || st === 2, pmOf = st => st === 1 || st === 3;
             function score(X, detail) {
                 let s = 0; const bad = [];
                 for (const d of work) {
                     if (d === 6) continue;
-                    let mAm = 0, mPm = 0, p15 = 0, cAm = 0, cPm = 0, oAm = 0, oPm = 0, flexAm = 0, flexPm = 0;
+                    let forced15 = 0, mAm = 0, mPm = 0, p15 = 0, cAm = 0, cPm = 0, oAm = 0, oPm = 0, flexAm = 0, flexPm = 0;
                     for (let i = 0; i < N; i++) { const st = X[i][d]; if (!st) continue; const I = info[i];
                         if (I.q.mgr) { if (amOf(st)) mAm++; if (pmOf(st)) mPm++; }
                         if (pmOf(st) && !I.q.from16) p15++;
+                        if (pmOf(st) && (I.cassaOnly || I.cassaFlex)) forced15++;
                         if (I.cassaOnly) { if (amOf(st)) oAm++; if (pmOf(st)) oPm++; }
                         if (I.cassaFlex) { if (amOf(st)) flexAm++; if (pmOf(st)) flexPm++; } }
                     cAm = oAm + flexAm; cPm = oPm + flexPm;
                     if (R.mgr && !mAm) { s += 1000; bad.push([d, 'apertura senza responsabile']); }
                     if (R.mgr && !mPm) { s += 1000; bad.push([d, 'chiusura senza responsabile']); }
                     if (p15 < minP) { s += 400 * (minP - p15); bad.push([d, 'alle ' + aft + ' ' + p15 + ' persone su ' + minP]); }
+                    if (forced15 > max15) { s += 300 * (forced15 - max15); bad.push([d, 'alle ' + aft + ' più di ' + max15 + ' persone']); }
                     if (cassaSec) { if (!cAm) { s += 1000; bad.push([d, 'cassa scoperta la mattina']); } if (!cPm) { s += 1000; bad.push([d, 'cassa scoperta il pomeriggio']); }
                         if (oAm > 1) s += 6 * (oAm - 1); if (oPm > 1) s += 6 * (oPm - 1); }
                     if (mAm > 2) s += mAm - 2; if (mPm > 2) s += mPm - 2;
@@ -5532,7 +5535,7 @@
                         if (st && I.halfLover && st === 1) s += 2; if (st && !I.halfLover && (st === 2 || st === 3)) s += 3;
                         if (st && hab.H[I.p.key].rest[d] && hab.H[I.p.key].n) s += 0.5;
                     }
-                    if (!rest) { s += 1000; bad.push([-1, I.p.name + ' senza giorno di riposo']); }
+                    if (!rest && !I.q.half) { s += 2500; bad.push([-1, I.p.name + ' senza giorno di riposo']); }
                     s += 10 * Math.abs(h - I.q.t);
                 }
                 return detail ? { s, bad } : s;
@@ -5553,28 +5556,36 @@
             }
             const X = best;
             // 2) orari precisi del giorno
+            //    giornata intera: 09–13 + 16–20; chi entra alle 15 fa 09–12 oppure 10–13 (max 9 ore al giorno)
+            //    chi è in cassa il pomeriggio entra alle 15 (la cassa apre con il negozio)
             const rows = {}; schAllStaff().forEach(st => { rows[st.label] = Array.from({ length: 7 }, () => [REST, REST]); });
             const val = persons.map(() => Array.from({ length: 7 }, () => [REST, REST]));
+            const isC = i => info[i].cassaOnly || info[i].cassaFlex;
+            const shortAm = (i, d) => { const H = hab.H[persons[i].key].pairs; const a = H[M9s + '|' + A15] || 0, b = H[M10 + '|' + A15] || 0; return a > b ? M9s : b > a ? M10 : ((i + d) % 2 ? M10 : M9s); };
             for (let d = 0; d < 7; d++) {
                 persons.forEach((p, i) => { const st = X[i][d], I = info[i], f = fix[i][d];
                     if (f && f.k === 'abs') { val[i][d] = [f.v, f.v]; return; }
                     if (f && f.k === 'perm') val[i][d][f.s] = 'PERMESSO';
-                    if (st === 1) val[i][d] = I.q.from16 ? [M9, A16] : (I.pr[1].indexOf(aft) === 0 ? I.pr.slice() : [M9, A16]);
+                    if (st === 1) val[i][d] = isC(i) && !I.q.from16 ? [shortAm(i, d), A15] : [M9, A16];
                     else if (st === 2) val[i][d][0] = M9; else if (st === 3) val[i][d][1] = I.q.from16 ? A16 : A15; });
                 if (!open(d) || d === 6) continue;
-                // almeno minP alle 15: passo alcune giornate intere a 09–12 + 15–20 (stesse ore)
                 const at15 = () => persons.filter((p, i) => String(val[i][d][1]).indexOf(aft) === 0).length;
-                const cand = persons.map((p, i) => i).filter(i => X[i][d] === 1 && !info[i].q.from16 && String(val[i][d][1]).indexOf(aft) !== 0)
-                    .sort((a, b) => (info[a].q.mgr - info[b].q.mgr) || ((hab.H[persons[b].key].pairs[M9s + '|' + A15] || 0) - (hab.H[persons[a].key].pairs[M9s + '|' + A15] || 0)));
-                for (const i of cand) { if (at15() >= minP) break; val[i][d] = [M9s, A15]; }
+                // troppi alle 15: chi fa solo il pomeriggio (non in cassa) entra alle 16
+                persons.forEach((p, i) => { if (at15() > max15 && X[i][d] === 3 && !isC(i) && val[i][d][1] === A15) val[i][d][1] = A16; });
+                // pochi alle 15: passo alcune giornate intere a 09–12/10–13 + 15–20 (stesse 8 ore)
+                const cand = persons.map((p, i) => i).filter(i => X[i][d] === 1 && !info[i].q.from16 && val[i][d][1] === A16)
+                    .sort((a, b) => (info[a].q.mgr - info[b].q.mgr) || (((hab.H[persons[b].key].pairs[M9s + '|' + A15] || 0) + (hab.H[persons[b].key].pairs[M10 + '|' + A15] || 0)) - ((hab.H[persons[a].key].pairs[M9s + '|' + A15] || 0) + (hab.H[persons[a].key].pairs[M10 + '|' + A15] || 0))));
+                for (const i of cand) { if (at15() >= minP) break; val[i][d] = [shortAm(i, d), A15]; }
                 // apertura: un responsabile deve iniziare alle 09:00
                 if (R.mgr && !persons.some((p, i) => info[i].q.mgr && String(val[i][d][0]).indexOf('09:00') === 0)) {
-                    const i = persons.findIndex((p, k) => info[k].q.mgr && schParse(val[k][d][0]) > 0); if (i >= 0) val[i][d][0] = schParse(val[i][d][1]) === 5 ? M9s : M9;
+                    const i = persons.findIndex((p, k) => info[k].q.mgr && schParse(val[k][d][0]) > 0); if (i >= 0) val[i][d][0] = val[i][d][1] === A15 ? M9s : M9;
                 }
                 // chiusura: un responsabile deve finire alle 20:00
                 if (R.mgr && !persons.some((p, i) => info[i].q.mgr && /\/20:00$/.test(val[i][d][1]))) {
-                    const i = persons.findIndex((p, k) => info[k].q.mgr && schParse(val[k][d][1]) > 0); if (i >= 0) val[i][d][1] = A16;
+                    const i = persons.findIndex((p, k) => info[k].q.mgr && schParse(val[k][d][1]) > 0); if (i >= 0) val[i][d][1] = val[i][d][0] === M9 ? A16 : A15;
                 }
+                // mai più di 9 ore al giorno
+                persons.forEach((p, i) => { if (schParse(val[i][d][0]) + schParse(val[i][d][1]) > 9) val[i][d][0] = M9s; });
             }
             // 3) righe: chi è anche in cassa ci va quando la cassa è scoperta (es. VITALIANO segue POLINA)
             persons.forEach((p, i) => {
@@ -5619,7 +5630,7 @@
             body += '<h4 class="dc-h">Regole del negozio, giorno per giorno</h4><div class="table-responsive"><table class="dc-t prop-t"><thead><tr><th>Giorno</th><th>Apertura 09:00</th><th>Chiusura 20:00</th><th>Alle ' + esc(schCfg.afterStart) + '</th>' + (S.rules.cassa ? '<th>Cassa mattina</th><th>Cassa pomeriggio</th>' : '') + '</tr></thead><tbody>' +
                 ck.map(c => c.hol ? '<tr><td><b>' + schDowName(c.d) + '</b></td><td colspan="5">Festivo</td></tr>' :
                     '<tr><td><b>' + schDowName(c.d) + '</b></td><td>' + (S.rules.mgr ? (c.opn.length ? ok + c.opn.map(esc).join(', ') : no + 'nessun responsabile') : c.opn.map(esc).join(', ')) + '</td><td>' + (S.rules.mgr ? (c.cls.length ? ok + c.cls.map(esc).join(', ') : no + 'nessun responsabile') : c.cls.map(esc).join(', ')) + '</td>' +
-                    '<td>' + (c.at15 >= schCfg.minPeople ? ok : no) + c.at15 + '</td>' + (S.rules.cassa ? c.cas.map(x => '<td>' + (x.length ? ok + x.map(esc).join(', ') : no + 'scoperta') + '</td>').join('') : '') + '</tr>').join('') + '</tbody></table></div>';
+                    '<td>' + (c.at15 >= schCfg.minPeople && c.at15 <= (S.rules.max15 || 99) ? ok : no) + c.at15 + '</td>' + (S.rules.cassa ? c.cas.map(x => '<td>' + (x.length ? ok + x.map(esc).join(', ') : no + 'scoperta') + '</td>').join('') : '') + '</tr>').join('') + '</tbody></table></div>';
             body += '<h4 class="dc-h">Ore di ognuno</h4><div class="table-responsive"><table class="dc-t prop-t"><thead><tr><th>Persona</th><th>Ore volute</th><th>Ore nella bozza</th><th>Riposi</th><th>Ferie e permessi</th></tr></thead><tbody>';
             persons.forEach((p, i) => {
                 let h = 0; p.labels.forEach(l => { for (let d = 0; d < 7; d++) h += schHours(l, d); });
