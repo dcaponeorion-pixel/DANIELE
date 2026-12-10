@@ -789,7 +789,14 @@
         @media (max-width: 700px) { .sch-grp { width: 100%; } }
         /* ---- Presenze e ore svolte ---- */
         .sch-tot small.sch-part { display: block; font-size: .68rem; font-weight: 600; color: #6b7685; line-height: 1; }
-        .sch-switch { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; max-width: 760px; }
+        .sch-switch { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; max-width: 1100px; }
+        .req-switch { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; max-width: 760px; }
+        .rep-h { margin: 18px 0 8px; color: var(--unieuro-blue-dark); font-size: 1.1rem; }
+        .rep-sec { border-top: 3px solid var(--unieuro-orange); padding-top: 4px; margin-top: 14px; }
+        #repAbs > .card { box-shadow: none; border: 0; padding: 0; margin: 0; background: transparent; }
+        .rep-per { font-weight: 800; color: var(--unieuro-orange); margin: 6px 0 0; font-size: 1.05rem; }
+        body.dark .rep-h { color: #9cc3ff; }
+        body.dark .ore-status { background: #131c2a; color: #e8edf5; border-color: var(--border); }
         .ore-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
         .ore-chip { border: 1px solid #c9d3e3; background: #f4f6fa; color: #5b6573; border-radius: 10px; padding: 5px 8px; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; line-height: 1.15; text-align: center; min-width: 52px; }
         .ore-chip b { display: block; font-size: .95rem; }
@@ -973,17 +980,20 @@
             <div class="admin-tabs-wrap no-print">
                 <div class="tabs" role="tablist">
                     <button type="button" class="tab active" data-tab="requests">Richieste <span class="dot" id="pendingBadge" hidden>0</span></button>
-                    <button type="button" class="tab" data-tab="calendar">Calendario</button>
-                    <button type="button" class="tab" data-tab="stats">Statistiche ed Esporta</button>
                     <button type="button" class="tab" data-tab="schedule">Orario</button>
                     <button type="button" class="tab" data-tab="employees">Dipendenti</button>
-                    <button type="button" class="tab" data-tab="log">Registro</button>
                     <button type="button" class="tab" data-tab="shop">Andamento negozio</button>
+                    <button type="button" class="tab" data-tab="log">Impostazioni e registro</button>
                 </div>
             </div>
 
             <!-- ============ RICHIESTE ============ -->
             <section class="tab-panel active" id="tab-requests">
+                <div class="emp-switch req-switch no-print" id="reqSwitch">
+                    <button type="button" class="emp-tile active" data-rsub="list"><span>📋</span>Richieste e cambi turno</button>
+                    <button type="button" class="emp-tile" data-rsub="cal"><span>📅</span>Calendario assenze</button>
+                </div>
+                <div id="reqMain">
                 <!-- ASSENTI OGGI / QUESTA SETTIMANA -->
                 <div class="card abs-card no-print" id="absCard">
                     <div class="abs-grid">
@@ -1070,11 +1080,9 @@
                         </div>
                     </main>
                 </div>
-            </section>
-
-            <!-- ============ CALENDARIO ============ -->
-            <section class="tab-panel" id="tab-calendar">
-                <div class="card">
+                </div>
+                <div id="reqCal" hidden>
+                <div class="card" id="calCard">
                     <h2>Calendario assenze</h2>
                     <div class="cal-bar">
                         <button type="button" class="btn btn-small btn-tool" id="calPrev" aria-label="Mese precedente">&#8249;</button>
@@ -1087,59 +1095,6 @@
                     <div class="cal-grid" id="calGrid"></div>
                     <div class="cal-detail" id="calDetail"></div>
                 </div>
-            </section>
-
-            <!-- ============ STATISTICHE ED ESPORTAZIONE ============ -->
-            <section class="tab-panel" id="tab-stats">
-                <div class="card" id="exportCard">
-                    <h2>Statistiche ed esportazione</h2>
-                    <div class="print-only" id="printSubExport"></div>
-                    <div class="filters-grid export-filters no-print">
-                        <div><label for="exEmp">Dipendente</label><select id="exEmp"><option value="ALL">Tutti i dipendenti</option></select></div>
-                        <div><label for="exStatus">Stato (solo elenco)</label>
-                            <select id="exStatus"><option value="ALL">Tutti gli stati</option><option>In attesa</option><option>Approvato</option><option>Rifiutato</option></select></div>
-                        <div><label for="exType">Tipologia</label>
-                            <select id="exType"><option value="ALL">Tutte</option><option>Giorno Libero</option><option value="Permesso">Mezza Giornata</option><option>Ferie</option><option>Malattia</option></select></div>
-                        <div><label for="exFrom">Dal</label><input type="date" id="exFrom"></div>
-                        <div><label for="exTo">Al</label><input type="date" id="exTo"></div>
-                        <div><label for="statsMode">Conteggio dei giorni</label>
-                            <select id="statsMode">
-                                <option value="cal">Di calendario (tutti i giorni)</option>
-                                <option value="ls">Lavorativi lun-sab (esclusi festivi)</option>
-                                <option value="lv">Lavorativi lun-ven (esclusi festivi)</option>
-                            </select></div>
-                    </div>
-                    <div class="toolbar no-print">
-                        <button type="button" class="btn btn-small btn-del" data-range="month">Questo mese</button>
-                        <button type="button" class="btn btn-small btn-del" data-range="prev">Mese scorso</button>
-                        <button type="button" class="btn btn-small btn-del" data-range="year">Anno corrente</button>
-                        <button type="button" class="btn btn-small btn-del" data-range="all">Tutto</button>
-                        <span style="flex:1"></span>
-                        <button type="button" class="btn btn-small btn-success" id="exXlsx">Scarica Excel (.xlsx)</button>
-                        <button type="button" class="btn btn-small btn-danger" id="exPdf">Scarica PDF</button>
-                        <button type="button" class="btn btn-small btn-tool" id="exPrint">Stampa</button>
-                    </div>
-                    <p class="hint-left no-print">Statistiche ed elenco seguono gli stessi filtri. I giorni di assenza contano le richieste <b>approvate</b> nel periodo scelto; il filtro <b>Stato</b> riguarda solo l'elenco.</p>
-                    <div class="kpis" id="statsKpis"></div>
-
-                    <h3 class="sub">Giorni di assenza per persona e per tipo</h3>
-                    <div class="table-responsive"><table class="matrix"><thead id="statsHead"></thead><tbody id="statsBody"></tbody></table></div>
-                    <p class="hint-left" id="statsZero"></p>
-
-                    <h3 class="sub">Giorni di assenza per mese</h3>
-                    <div class="bars" id="statsMonths"></div>
-
-                    <h3 class="sub">Per tipologia</h3>
-                    <div class="bars" id="statsTypes"></div>
-
-                    <h3 class="sub">Elenco richieste</h3>
-                    <p class="hint-left" id="exCount"></p>
-                    <div class="table-responsive">
-                        <table>
-                            <thead><tr><th>Dipendente</th><th>Tipo</th><th>Dal</th><th>Al</th><th>Giorni</th><th>Stato</th><th>Note / Motivo</th></tr></thead>
-                            <tbody id="exBody"></tbody>
-                        </table>
-                    </div>
                 </div>
             </section>
 
@@ -1147,7 +1102,8 @@
             <section class="tab-panel" id="tab-schedule">
                 <div class="emp-switch sch-switch" id="schSwitch">
                     <button type="button" class="emp-tile active" data-ssub="week"><span>🗓</span>Orario settimanale</button>
-                    <button type="button" class="emp-tile" data-ssub="ore"><span>✅</span>Presenze e ore svolte <b class="tab-badge" id="oreBadge" hidden>0</b></button>
+                    <button type="button" class="emp-tile" data-ssub="ore"><span>✅</span>Presenze del giorno <b class="tab-badge" id="oreBadge" hidden>0</b></button>
+                    <button type="button" class="emp-tile" data-ssub="rep"><span>📊</span>Riepilogo del mese</button>
                 </div>
                 <div class="card" id="schCard">
                     <div class="sch-head">
@@ -1174,7 +1130,6 @@
                             <button type="button" class="btn btn-small btn-tool" data-sch="verify">Verifica permessi</button>
                             <button type="button" class="btn btn-small btn-success" data-sch="propose" title="Prepara da solo una bozza della settimana">✨ Proponi settimana</button>
                             <button type="button" class="btn btn-small btn-tool" data-sch="double" title="Controlla che chi è su due righe (es. Cassa e Deposito) non abbia la stessa mezza giornata su entrambe">Controlla doppi turni</button>
-                            <button type="button" class="btn btn-small btn-tool" data-sch="month">Totale ore mese</button>
                             <button type="button" class="btn btn-small btn-del" data-sch="clear">Svuota</button>
                         </div>
                         <div class="sch-grp">
@@ -1190,8 +1145,8 @@
                     <div id="schInfo"></div>
                 </div>
                 <div class="card" id="oreCard" hidden>
-                    <h2>Presenze e ore svolte</h2>
-                    <p class="hint-left">Ogni sera controlla chi c'era e premi <b>Conferma ore del giorno</b>. Le ore previste arrivano dall'orario: se qualcuno è stato assente o ha fatto ore diverse, cambialo prima di confermare. Il conteggio per le buste paga usa <b>solo le ore confermate</b>.</p>
+                    <h2>Presenze del giorno</h2>
+                    <p class="hint-left">Ogni sera controlla chi c'era e premi <b>Conferma ore del giorno</b>. I totali di settimana e mese li trovi in <b>📊 Riepilogo del mese</b>. Le ore previste arrivano dall'orario: se qualcuno è stato assente o ha fatto ore diverse, cambialo prima di confermare. Il conteggio per le buste paga usa <b>solo le ore confermate</b>.</p>
                     <div class="ore-strip" id="oreStrip"></div>
                     <div class="sch-bar">
                         <div class="sch-grp">
@@ -1209,39 +1164,95 @@
                         <button type="button" class="btn btn-success" data-ore="confirm" id="oreConfirm">✓ Conferma ore del giorno</button>
                         <button type="button" class="btn btn-small btn-danger" data-ore="undo" id="oreUndo" hidden>Annulla conferma</button>
                     </div>
-                    <div class="ore-rep-box">
-                        <h3 class="ore-h3">📊 Conteggio ore (per le buste paga)</h3>
-                        <div class="sch-bar">
-                            <div class="sch-grp">
-                                <span class="sch-grp-t">Periodo</span>
-                                <select id="orePer" aria-label="Periodo"><option value="m">Mese</option><option value="w">Settimana</option></select>
-                                <input type="month" id="oreMonth" aria-label="Mese">
-                                <input type="date" id="oreWeek" aria-label="Un giorno della settimana" hidden>
-                            </div>
-                            <div class="sch-grp">
-                                <span class="sch-grp-t">Esporta</span>
-                                <button type="button" class="btn btn-small btn-success" data-ore="xlsx">Excel</button>
-                                <button type="button" class="btn btn-small btn-del" data-ore="pdf">PDF</button>
-                            </div>
-                        </div>
+                </div>
+                <div class="card" id="repCard" hidden>
+                    <h2>📊 Riepilogo del periodo</h2>
+                    <p class="hint-left">Tutti i numeri in un posto solo: <b>ore lavorate</b> (confermate la sera in Presenze), <b>assenze</b> (ferie, mezze giornate, malattie, giorni liberi) e <b>richieste</b>. Scegli il periodo una volta: tutto si aggiorna insieme. Un solo <b>Excel</b> e un solo <b>PDF</b> con tutto.</p>
+                    <div class="filters-grid export-filters no-print">
+                        <div><label for="exEmp">Dipendente</label><select id="exEmp"><option value="ALL">Tutti i dipendenti</option></select></div>
+                        <div><label for="exStatus">Stato (solo elenco)</label>
+                            <select id="exStatus"><option value="ALL">Tutti gli stati</option><option>In attesa</option><option>Approvato</option><option>Rifiutato</option></select></div>
+                        <div><label for="exType">Tipologia</label>
+                            <select id="exType"><option value="ALL">Tutte</option><option>Giorno Libero</option><option value="Permesso">Mezza Giornata</option><option>Ferie</option><option>Malattia</option></select></div>
+                        <div><label for="exFrom">Dal</label><input type="date" id="exFrom"></div>
+                        <div><label for="exTo">Al</label><input type="date" id="exTo"></div>
+                        <div><label for="statsMode">Conteggio dei giorni</label>
+                            <select id="statsMode">
+                                <option value="cal">Di calendario (tutti i giorni)</option>
+                                <option value="ls">Lavorativi lun-sab (esclusi festivi)</option>
+                                <option value="lv">Lavorativi lun-ven (esclusi festivi)</option>
+                            </select></div>
+                    </div>
+                    <div class="toolbar no-print">
+                        <button type="button" class="btn btn-small btn-del" data-range="week">Questa settimana</button>
+                        <button type="button" class="btn btn-small btn-del" data-range="month">Questo mese</button>
+                        <button type="button" class="btn btn-small btn-del" data-range="prev">Mese scorso</button>
+                        <button type="button" class="btn btn-small btn-del" data-range="year">Anno corrente</button>
+                        <button type="button" class="btn btn-small btn-del" data-range="all">Tutto</button>
+                        <span style="flex:1"></span>
+                        <button type="button" class="btn btn-small btn-success" id="exXlsx">Excel completo</button>
+                        <button type="button" class="btn btn-small btn-danger" id="exPdf">PDF completo</button>
+                        <button type="button" class="btn btn-small btn-tool" id="exPrint">Stampa</button>
+                    </div>
+                    <p class="rep-per" id="repPer"></p>
+                    <div class="ore-rep-box rep-sec">
+                        <h3 class="rep-h">⏱ Ore lavorate (confermate)</h3>
                         <div id="oreRep"><p class="muted">Carico…</p></div>
                     </div>
-                    <div class="ore-rep-box" id="consBox">
+                    <div class="rep-sec" id="repAbs">
+                    <div class="card" id="exportCard">
+                    <h3 class="rep-h">🏖 Assenze (richieste approvate)</h3>
+                    <div class="print-only" id="printSubExport"></div>
+                    <p class="hint-left no-print">I giorni di assenza contano le richieste <b>approvate</b> nel periodo; il filtro <b>Stato</b> riguarda solo l'elenco delle richieste qui sotto.</p>
+                    <div class="kpis" id="statsKpis"></div>
+
+                    <h3 class="sub">Giorni di assenza per persona e per tipo</h3>
+                    <div class="table-responsive"><table class="matrix"><thead id="statsHead"></thead><tbody id="statsBody"></tbody></table></div>
+                    <p class="hint-left" id="statsZero"></p>
+
+                    <h3 class="sub">Giorni di assenza per mese</h3>
+                    <div class="bars" id="statsMonths"></div>
+
+                    <h3 class="sub">Per tipologia</h3>
+                    <div class="bars" id="statsTypes"></div>
+
+                    <h3 class="sub">Elenco richieste</h3>
+                    <p class="hint-left" id="exCount"></p>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>Dipendente</th><th>Tipo</th><th>Dal</th><th>Al</th><th>Giorni</th><th>Stato</th><th>Note / Motivo</th></tr></thead>
+                            <tbody id="exBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                    </div>
+                    <div class="ore-rep-box rep-sec" id="consBox">
                         <h3 class="ore-h3">📧 Invio al consulente del lavoro</h3>
                         <p class="hint-left">Un unico file con <b>ore svolte, ferie, giorni liberi, mezze giornate di permesso e malattie</b> di ogni dipendente, anche giorno per giorno (Excel + PDF). Controlla l'anteprima e premi <b>Invia al consulente</b>: parte l'email con i due file allegati, tu ricevi una copia e i file restano su Drive in "Invii consulente".</p>
                         <div class="sch-bar">
-                            <div class="sch-grp"><span class="sch-grp-t">Mese</span><input type="month" id="consMonth" aria-label="Mese da inviare"></div>
+                            <input type="hidden" id="consMonth">
                             <div class="sch-grp cons-to"><span class="sch-grp-t">Email consulente</span><input type="email" id="consTo" placeholder="studio@consulente.it" aria-label="Email del consulente"></div>
                         </div>
                         <textarea id="consNote" rows="2" maxlength="2000" placeholder="Messaggio per il consulente (facoltativo): es. straordinari, anticipi, assunzioni…"></textarea>
                         <div id="consPrev"><p class="muted">Carico…</p></div>
                         <div class="ore-actions">
-                            <button type="button" class="btn btn-small btn-del" data-cons="xlsx">Scarica Excel</button>
-                            <button type="button" class="btn btn-small btn-del" data-cons="pdf">Scarica PDF</button>
+                            <button type="button" class="btn btn-small btn-del" data-cons="xlsx">Vedi il file del consulente (Excel)</button>
+                            <button type="button" class="btn btn-small btn-del" data-cons="pdf">(PDF)</button>
                             <button type="button" class="btn btn-success" data-cons="send" id="consSend">📧 Invia al consulente</button>
                         </div>
                     </div>
 
+                    <div class="ore-rep-box rep-sec" id="monthRepBox">
+                        <h3 class="rep-h">📨 Resoconto completo del mese (anche spese e dotazioni)</h3>
+                        <p class="hint-left">Ogni <b>1° del mese</b> alle 7 ti arriva per email un PDF con il mese appena finito: assenze approvate, ore da orario, spese negozio e dotazioni. Qui puoi scaricarlo o mandartelo subito per il mese scelto sopra.</p>
+                    <div class="rep-row">
+                        <input type="hidden" id="repMonth">
+                        <button type="button" class="btn btn-small btn-del" id="repPdf">Scarica resoconto PDF</button>
+                        <button type="button" class="btn btn-small btn-success" id="repSend">📧 Manda a me per email</button>
+                    </div>
+                    <p class="rep-info" id="repInfo"></p>
+                
+                    </div>
                 </div>
             </section>
 
@@ -1567,16 +1578,6 @@
                     </div>
                 </div>
                 <div class="card">
-                    <h2>Riepilogo mensile</h2>
-                    <p class="hint-left">Ogni <b>1° del mese</b> alle 7 ti arriva per email un PDF con il mese appena finito: assenze approvate, ore da orario, spese negozio e dotazioni. Qui puoi vederlo o mandarlo quando vuoi.</p>
-                    <div class="rep-row">
-                        <div><label for="repMonth">Mese</label><input type="month" id="repMonth"></div>
-                        <button type="button" class="btn btn-small btn-del" id="repPdf">Scarica PDF</button>
-                        <button type="button" class="btn btn-small btn-success" id="repSend">Invia per email ora</button>
-                    </div>
-                    <p class="rep-info" id="repInfo"></p>
-                </div>
-                <div class="card">
                     <h2>Archivio annuale</h2>
                     <p class="hint-left">Sposta in un file a parte i dati degli <b>anni già finiti</b> (richieste, cambi turno, spese negozio, dotazioni consegnate e registro), così l'app resta veloce. Le richieste ancora in attesa e le dotazioni da consegnare restano qui. Ogni archivio è un foglio Google che apri quando vuoi dalla cartella "Backup HR Orion SRL / Archivio annuale".</p>
                     <div id="archBox"><p class="muted">Carico…</p></div>
@@ -1871,6 +1872,7 @@
                     $('admin-dashboard').style.display = 'block'; $('dashActions').hidden = false;
                     refreshEmployeeSelects();
                     initStatsControls();
+                    showReqSub(lsGet('hr_reqsub') === 'cal' ? 'cal' : 'list');
                     showTab('requests');
                     if (window.HRN) HRN.start();
                     let sub = 'main'; try { sub = localStorage.getItem('hr_empsub') || 'main'; } catch (e) {}
@@ -1968,14 +1970,20 @@
             renderActiveTab();
         }
         document.querySelectorAll('.admin-tabs-wrap .tab').forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
+        // Richieste: elenco o calendario
+        function showReqSub(k) {
+            lsSet('hr_reqsub', k);
+            document.querySelectorAll('#reqSwitch [data-rsub]').forEach(b => b.classList.toggle('active', b.dataset.rsub === k));
+            $('reqMain').hidden = k !== 'list'; $('reqCal').hidden = k !== 'cal';
+            if (k === 'cal') renderCalendar();
+        }
+        $('reqSwitch').addEventListener('click', e => { const b = e.target.closest('[data-rsub]'); if (b) showReqSub(b.dataset.rsub); });
 
         function renderActiveTab() {
             const pend = requests.filter(r => r.status === 'In attesa').length + swaps.filter(s => s.status === SWAP_ADMIN).length;
             const badge = $('pendingBadge'); badge.textContent = pend; badge.hidden = pend === 0;
-            if (activeTab === 'requests') { renderRequests(); renderAbsences(); renderSwaps(); }
+            if (activeTab === 'requests') { renderRequests(); renderAbsences(); renderSwaps(); if (!$('reqCal').hidden) renderCalendar(); }
             else if (activeTab === 'log') renderLog();
-            else if (activeTab === 'calendar') renderCalendar();
-            else if (activeTab === 'stats') renderStatsAll();
             else if (activeTab === 'employees') renderEmployees();
             else if (activeTab === 'schedule') renderSchedule();
         }
@@ -3255,8 +3263,8 @@
         let statsInit = false;
         function initStatsControls() {
             if (!statsInit) {
-                const y = new Date().getFullYear();
-                $('exFrom').value = y + '-01-01'; $('exTo').value = y + '-12-31';
+                const ym = consDefMonth(), y = +ym.slice(0, 4), m = +ym.slice(5, 7);
+                $('exFrom').value = ym + '-01'; $('exTo').value = isoOf(new Date(y, m, 0));
                 statsInit = true;
             }
             const saved = lsGet('hr_daymode');
@@ -3352,15 +3360,23 @@
                     <td data-label="Note / Motivo">${esc(noteOf(r)) || '-'}</td></tr>`;
             }).join('') : '<tr><td colspan="7" style="text-align:center;">Nessuna richiesta con questi filtri.</td></tr>';
         }
-        function renderStatsAll() { renderStats(); renderExport(); }
-        ['exEmp', 'exStatus', 'exType', 'exFrom', 'exTo'].forEach(id => $(id).addEventListener('change', renderStatsAll));
+        function renderStatsAll() { renderStats(); renderExport(); repPerShow(); }
+        function repPerShow() { const P = orePeriod(); $('repPer').textContent = P ? '📅 ' + P.label : '📅 Tutto il periodo'; }
+        // Riepilogo del mese: un solo periodo per ore, assenze, consulente e resoconto
+        let repT = null;
+        function repRefresh() { renderStatsAll(); clearTimeout(repT); repT = setTimeout(() => { oreReport(); consSync(); }, 150); }
+        async function repOpen() { if (!(await oreWaitCfg())) return; repRefresh(); }
+        ['exEmp', 'exStatus', 'exType'].forEach(id => $(id).addEventListener('change', () => { renderStatsAll(); if (id === 'exEmp') oreReport(); }));
+        ['exFrom', 'exTo'].forEach(id => $(id).addEventListener('change', repRefresh));
+        $('repCard').addEventListener('click', e => { const b = e.target.closest('[data-ore="repday"]'); if (!b) return; showSchSub('ore'); ore.date = ''; oreGo(b.dataset.d); });
         $('statsMode').addEventListener('change', () => { lsSet('hr_daymode', $('statsMode').value); renderStatsAll(); });
         document.querySelectorAll('[data-range]').forEach(b => b.addEventListener('click', () => {
             const n = new Date(); let a = '', z = '';
             if (b.dataset.range === 'month') { a = isoOf(new Date(n.getFullYear(), n.getMonth(), 1)); z = isoOf(new Date(n.getFullYear(), n.getMonth() + 1, 0)); }
             if (b.dataset.range === 'prev') { a = isoOf(new Date(n.getFullYear(), n.getMonth() - 1, 1)); z = isoOf(new Date(n.getFullYear(), n.getMonth(), 0)); }
             if (b.dataset.range === 'year') { a = n.getFullYear() + '-01-01'; z = n.getFullYear() + '-12-31'; }
-            $('exFrom').value = a; $('exTo').value = z; renderStatsAll();
+            if (b.dataset.range === 'week') { const m = schMonday(n); a = isoOf(m); z = isoOf(addDays(m, 6)); }
+            $('exFrom').value = a; $('exTo').value = z; repRefresh();
         }));
         function filterSummary() {
             const f = exFilters(), o = [];
@@ -3374,21 +3390,22 @@
 
         /* ---------- Excel: 4 fogli (Indicatori, Per persona, Per mese, Richieste) ---------- */
         $('exXlsx').addEventListener('click', () => {
-            const list = exportList(), S = computeStats();
-            if (!list.length && !S.everyone.length) { toast('Niente da esportare con questi filtri.'); return; }
+            const list = exportList(), S = computeStats(), P = orePeriod(), oreOk = ore.rep && P && ore.rep.P.from === P.from && ore.rep.P.to === P.to;
+            if (!list.length && !S.everyone.length && !oreOk) { toast('Niente da esportare con questi filtri.'); return; }
             const fs = filterSummary();
             const sheets = [
                 { name: 'Indicatori', header: ['Voce', 'Valore'], widths: [34, 40], rows: [
                     ['Report generato il', nowLabel().replace('Stampato il ', '')]].concat(fs.map(x => { const k = x.indexOf(': '); return [x.slice(0, k), x.slice(k + 2)]; }),
                     [['Richieste nel periodo', S.total], ['In attesa', S.pend], ['Approvate', S.appr], ['Rifiutate', S.rej], ['Giorni di assenza (approvate)', S.totalDays]]) },
-                { name: 'Per persona', header: ['Dipendente'].concat(S.types.map(typeLabel), ['Totale']), widths: [30].concat(S.types.map(() => 14), [12]),
+                { name: 'Assenze per persona', header: ['Dipendente'].concat(S.types.map(typeLabel), ['Totale']), widths: [30].concat(S.types.map(() => 14), [12]),
                   rows: S.everyone.map(r => [r.n].concat(S.types.map(t => r.p.t[t] || 0), [r.p.total])).concat([['TOTALE'].concat(S.types.map(t => S.perType[t] || 0), [S.totalDays])]) },
-                { name: 'Per mese', header: ['Mese', 'Giorni di assenza'], widths: [24, 18], rows: S.months.map(m => [m.label, m.value]) },
+                { name: 'Assenze per mese', header: ['Mese', 'Giorni di assenza'], widths: [24, 18], rows: S.months.map(m => [m.label, m.value]) },
                 { name: 'Richieste', header: ['Dipendente', 'Tipologia', 'Dal', 'Al', 'Giorni (calendario)', 'Giorni lavorativi (lun-ven)', 'Stato', 'Note', 'Motivo rifiuto', 'Inviata il'],
                   widths: [28, 16, 12, 12, 18, 24, 12, 40, 30, 18],
                   rows: list.map(r => [r.name, typeFull(r), { date: r.startDate }, { date: r.endDate }, reqDays(r, 'cal'), reqDays(r, 'lv'), r.status, r.notes, r.reason, r.sentAt]) }
             ];
-            saveBlobAdmin(buildXlsxMulti(sheets), 'report_assenze_' + isoOf(new Date()) + '.xlsx');
+            if (oreOk) { sheets[0].rows.push(['Ore svolte (confermate)', Math.round(ore.rep.tot.done * 100) / 100], ['Ore previste', Math.round(ore.rep.tot.prev * 100) / 100]); sheets.splice(1, 0, ...oreSheets()); }
+            saveBlobAdmin(buildXlsxMulti(sheets), 'riepilogo_' + (P ? P.label : 'tutto').replace(/[^A-Za-z0-9]+/g, '_') + '.xlsx');
             toast('File Excel scaricato.');
         });
         function saveBlobAdmin(blob, name) {
@@ -3454,7 +3471,7 @@
 
             newPage();
             rect(0, 0, PW, 54, '#002b66'); rect(0, 54, PW, 3, '#ff6600');
-            text('HR Orion - Report assenze', M, 14, 20, true, '#ffffff');
+            text('HR Orion - Riepilogo ' + (orePeriod() ? orePeriod().label : ''), M, 14, 20, true, '#ffffff');
             text(nowLabel().replace('Stampato il', 'Generato il'), M, 38, 9, false, '#dbe4f5');
             y = 70;
             filterSummary().forEach(l => { text(l, M, y, 9.5, false, '#333333'); y += 13; });
@@ -3464,6 +3481,15 @@
             const kw = (PW - 2 * M - 4 * 10) / 5;
             k.forEach((it, i) => { const x = M + i * (kw + 10); rect(x, y, kw, 44, '#eef2fa'); text(String(it[0]), x, y + 6, 20, true, '#ff6600', 'c', kw); text(it[1], x, y + 30, 9, true, '#002b66', 'c', kw); });
             y += 58;
+            const P0 = orePeriod(), R0 = ore.rep && P0 && ore.rep.P.from === P0.from && ore.rep.P.to === P0.to ? ore.rep : null;
+            if (R0) {
+                title('Ore lavorate (confermate la sera) - totale ' + fmtH(R0.tot.done) + ' h su ' + fmtH(R0.tot.prev) + ' h previste');
+                if (R0.todo.length) { text('Attenzione: giorni con turni ma ore non confermate (non conteggiati): ' + R0.todo.map(oreDmy).join(', '), M, y, 9, true, '#b02a37'); y += 14; }
+                const oc = R0.P.kind === 'w' ? [] : oreCols(R0);
+                table([{ t: 'Persona', w: 26 }].concat(oc.map(c => ({ t: c.lab, w: 9, a: 'r' })), [{ t: 'Svolte', w: 9, a: 'r' }, { t: 'Previste', w: 9, a: 'r' }, { t: 'Diff.', w: 8, a: 'r' }, { t: 'Giorni', w: 7, a: 'r' }, { t: 'Assenze', w: 8, a: 'r' }]),
+                    R0.people.map(o => ({ cells: [o.name].concat(oc.map(c => fmtH(c.v(o))), [fmtH(o.done), fmtH(o.prev), oreDiff(Math.round((o.done - o.prev) * 100) / 100), String(o.days), String(o.abs || '')]) }))
+                        .concat([{ cells: ['TOTALE'].concat(oc.map(c => fmtH(R0.people.reduce((a, o) => a + c.v(o), 0))), [fmtH(R0.tot.done), fmtH(R0.tot.prev), oreDiff(Math.round((R0.tot.done - R0.tot.prev) * 100) / 100), '', '']), bold: true, fill: '#dbe4f5' }]));
+            }
             title('Giorni di assenza per persona e per tipo');
             const cols = [{ t: 'Dipendente', w: 30 }].concat(S.types.map(t => ({ t: typeLabel(t), w: 13, a: 'r' })), [{ t: 'Totale', w: 11, a: 'r' }]);
             const prow = S.everyone.filter(r => r.p.total > 0).map(r => ({ cells: [r.n].concat(S.types.map(t => fmtN(r.p.t[t] || 0)), [fmtN(r.p.total)]) }));
@@ -3501,7 +3527,7 @@
             return new Blob(parts, { type: 'application/pdf' });
         }
         $('exPdf').addEventListener('click', () => {
-            try { saveBlobAdmin(makeReportPdf(), 'report_assenze_' + isoOf(new Date()) + '.pdf'); toast('PDF scaricato.'); }
+            try { saveBlobAdmin(makeReportPdf(), 'riepilogo_' + (orePeriod() ? orePeriod().label : 'tutto').replace(/[^A-Za-z0-9]+/g, '_') + '.pdf'); toast('PDF scaricato.'); }
             catch (err) { toast('PDF non riuscito: ' + (err && err.message), 6000); }
         });
         $('exPrint').addEventListener('click', () => {
@@ -5703,18 +5729,18 @@
             const wasOpen = !$('oreCard').hidden;
             lsSet('hr_schsub', k);
             document.querySelectorAll('#schSwitch [data-ssub]').forEach(b => b.classList.toggle('active', b.dataset.ssub === k));
-            $('schCard').hidden = k !== 'week'; $('oreCard').hidden = k !== 'ore';
+            const repWas = !$('repCard').hidden;
+            $('schCard').hidden = k !== 'week'; $('oreCard').hidden = k !== 'ore'; $('repCard').hidden = k !== 'rep';
             if (k === 'ore' && !(fromRender && wasOpen)) oreOpen();
+            if (k === 'rep') { if (fromRender && repWas) renderStatsAll(); else repOpen(); }
         }
         $('schSwitch').addEventListener('click', e => { const b = e.target.closest('[data-ssub]'); if (b) showSchSub(b.dataset.ssub); });
         async function oreWaitCfg() { for (let i = 0; i < 120 && !schCfg; i++) await new Promise(r => setTimeout(r, 250)); return !!schCfg; }
         async function oreOpen() {
             if (!(await oreWaitCfg())) { $('oreDay').innerHTML = '<p class="muted">Orario non caricato: riapri la scheda Orario.</p>'; return; }
             ore.wk = {};
-            if (!$('oreMonth').value) $('oreMonth').value = oreToday().slice(0, 7);
-            if (!$('oreWeek').value) $('oreWeek').value = oreToday();
             if (!ore.date) ore.date = oreToday();
-            oreLoadDay(ore.date); oreStrip(); oreReport(); consOpen();
+            oreLoadDay(ore.date); oreStrip();
         }
         // orario salvato della settimana (quella aperta nel pannello si prende così com'è)
         async function oreWeek(week) {
@@ -5828,8 +5854,6 @@
         $('oreCard').addEventListener('change', e => {
             const t = e.target;
             if (t.id === 'oreDate' && t.value) { oreGo(t.value); return; }
-            if (t.id === 'orePer') { $('oreMonth').hidden = t.value !== 'm'; $('oreWeek').hidden = t.value !== 'w'; oreReport(); return; }
-            if (t.id === 'oreMonth' || t.id === 'oreWeek') { oreReport(); return; }
             if (t.dataset.oh !== undefined) t.value = ore.people[+t.dataset.oh].done;
         });
         function oreGo(iso) {
@@ -5855,14 +5879,21 @@
             if (a === 'allok') { ore.people.forEach((p, i) => { if (p.prev > 0) { p.esito = 'Svolto'; p.done = p.prev; oreSetRow(i); } }); toast('Tutti presenti come da orario. Ora premi “Conferma ore del giorno”.'); return; }
             if (a === 'confirm') return oreConfirm();
             if (a === 'undo') return oreUndo();
-            if (a === 'xlsx') return oreXlsx();
-            if (a === 'pdf') return orePdf();
-            if (a === 'repday') return oreGo(b.dataset.d);
+
         });
         /* ================= INVIO AL CONSULENTE DEL LAVORO ================= */
         let cons = null, consInfo = null;
         const CONS_COD = { 'Ferie': 'F', 'Giorno Libero': 'GL', 'Malattia': 'MAL' };
         function consDefMonth() { const d = new Date(); if (d.getDate() <= 15) d.setMonth(d.getMonth() - 1, 1); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+        // consulente e resoconto: funzionano su un mese intero
+        function consSync() {
+            const ym = repMonthOf();
+            ['consSend', 'repPdf', 'repSend'].forEach(id => { $(id).disabled = !ym; });
+            document.querySelectorAll('[data-cons]').forEach(b => { b.disabled = !ym; });
+            $('repMonth').value = ym;
+            if (!ym) { cons = null; $('consPrev').innerHTML = '<p class="ore-warn">Per inviare al consulente scegli un <b>mese intero</b> (premi “Questo mese” o “Mese scorso”).</p>'; return; }
+            $('consMonth').value = ym; consOpen();
+        }
         async function consOpen() {
             if (!$('consMonth').value) $('consMonth').value = consDefMonth();
             try { consInfo = await jsonp({ action: 'consinfo', password: adminPassword }, 20000); } catch (e) { consInfo = null; }
@@ -5991,7 +6022,6 @@
             } catch (e) { toast('Invio non riuscito: ' + (e && e.message || 'errore'), 8000); }
             btn.disabled = false; btn.textContent = '📧 Invia al consulente';
         }
-        $('consMonth').addEventListener('change', consLoad);
         $('consBox').addEventListener('click', e => {
             const b = e.target.closest('[data-cons]'); if (!b || !cons) return;
             if (b.dataset.cons === 'xlsx') saveBlobAdmin(consXlsx(), consFile('xlsx'));
@@ -6017,7 +6047,7 @@
             if (ok) {
                 const tot = list.reduce((a, x) => a + x.done, 0);
                 toast('Ore di ' + oreDmy(iso) + ' confermate: ' + list.length + (list.length === 1 ? ' persona, ' : ' persone, ') + fmtH(tot) + ' ore.', 6000);
-                ore.dirty = false; await oreLoadDay(iso); oreStrip(); oreReport();
+                ore.dirty = false; await oreLoadDay(iso); oreStrip();
             } else { btn.disabled = false; btn.textContent = ore.saved ? '✓ Conferma di nuovo (salva le modifiche)' : '✓ Conferma ore del giorno'; toast('Conferma non riuscita: controlla la connessione e riprova. Le modifiche sono ancora qui.', 8000); }
         }
         async function oreUndo() {
@@ -6025,7 +6055,7 @@
             try {
                 const d = await jsonp({ action: 'oredel', date: ore.date, password: adminPassword }, 25000);
                 if (!d || !d.ok) throw new Error((d && d.error) || 'errore');
-                toast('Conferma annullata.'); await oreLoadDay(ore.date); oreStrip(); oreReport();
+                toast('Conferma annullata.'); await oreLoadDay(ore.date); oreStrip();
             } catch (err) { toast('Operazione non riuscita: ' + (err && err.message)); }
         }
         // ultimi 14 giorni: verde = confermato, arancione = da confermare
@@ -6047,21 +6077,29 @@
             } catch (e) {}
         }
         /* ---------- conteggio: settimana o mese ---------- */
+        // periodo unico del Riepilogo (stessi campi Dal / Al delle assenze)
+        function repPeriodLabel(from, to) {
+            const a = parseISO(from), z = parseISO(to);
+            if (from.slice(8) === '01' && isoOf(new Date(a.getFullYear(), a.getMonth() + 1, 0)) === to) return MESI[a.getMonth()] + ' ' + a.getFullYear();
+            if (from.slice(5) === '01-01' && to === from.slice(0, 4) + '-12-31') return 'Anno ' + from.slice(0, 4);
+            if (a.getDay() === 1 && Math.round((z - a) / 86400000) === 6) return 'Settimana ' + oreDmy(from) + ' - ' + oreDmy(to);
+            return 'Dal ' + oreDmy(from) + ' al ' + oreDmy(to);
+        }
+        function repMonthOf() { const f = $('exFrom').value, t = $('exTo').value; if (!f || !t) return ''; const a = parseISO(f); return f.slice(8) === '01' && isoOf(new Date(a.getFullYear(), a.getMonth() + 1, 0)) === t ? f.slice(0, 7) : ''; }
         function orePeriod() {
-            if ($('orePer').value === 'w') {
-                const m = schMonday(parseISO($('oreWeek').value || oreToday()));
-                return { kind: 'w', from: isoOf(m), to: isoOf(addDays(m, 6)), label: 'Settimana ' + oreDmy(isoOf(m)) + ' - ' + oreDmy(isoOf(addDays(m, 6))) };
-            }
-            const v = $('oreMonth').value || oreToday().slice(0, 7), y = +v.slice(0, 4), mo = +v.slice(5, 7);
-            return { kind: 'm', from: v + '-01', to: isoOf(new Date(y, mo, 0)), label: MESI[mo - 1] + ' ' + y };
+            const from = $('exFrom').value, to = $('exTo').value;
+            if (!from || !to || from > to) return null;
+            const n = Math.round((parseISO(to) - parseISO(from)) / 86400000) + 1;
+            return { kind: n <= 7 ? 'w' : n <= 62 ? 'm' : 'y', from, to, label: repPeriodLabel(from, to) };
         }
         async function oreReport() {
             const P = orePeriod(), box = $('oreRep');
+            if (!P) { ore.rep = null; box.innerHTML = '<p class="muted">Scegli un periodo con le date Dal e Al (es. “Questo mese”) per vedere le ore lavorate.</p>'; return; }
             box.innerHTML = '<p class="muted">Calcolo…</p>';
             try {
                 const d = await jsonp({ action: 'oregiorni', from: P.from, to: P.to, password: adminPassword }, 30000);
                 if (!d || !d.ok) throw new Error((d && d.error) || 'errore');
-                const cur = orePeriod(); if (cur.from !== P.from || cur.to !== P.to) return;
+                const cur = orePeriod(); if (!cur || cur.from !== P.from || cur.to !== P.to) return;
                 ore.rep = oreStats(P, d); oreRenderRep();
             } catch (err) { box.innerHTML = '<p class="msg err">Conteggio non disponibile (' + esc(err && err.message || 'errore') + ').</p>'; }
         }
@@ -6074,77 +6112,65 @@
                 const o = per[x.name] || (per[x.name] = { name: x.name, prev: 0, done: 0, days: 0, abs: 0, diff: 0, byDay: {}, byWeek: {} });
                 o.prev += x.prev; o.done += x.done; if (x.done > 0) o.days++; if (x.esito === 'Assente') o.abs++; if (x.esito === 'Ore diverse') o.diff++;
                 o.byDay[x.date] = x; const w = isoOf(schMonday(parseISO(x.date))); o.byWeek[w] = (o.byWeek[w] || 0) + x.done;
+                const mk = x.date.slice(0, 7); o.byMonth = o.byMonth || {}; o.byMonth[mk] = (o.byMonth[mk] || 0) + x.done;
             });
-            const people = Object.values(per).sort((a, b) => a.name.localeCompare(b.name, 'it'));
+            const months = [...new Set(days.map(x => x.slice(0, 7)))];
+            const emp = $('exEmp') ? $('exEmp').value : 'ALL', nm = emp !== 'ALL' ? (consNameMap()[emp] || emp) : '';
+            const people = Object.values(per).filter(o => !nm || o.name === nm || o.name === emp).sort((a, b) => a.name.localeCompare(b.name, 'it'));
             people.forEach(o => { o.prev = Math.round(o.prev * 100) / 100; o.done = Math.round(o.done * 100) / 100; });
             const conf = new Set(d.confirmed), todo = d.planned.filter(x => !conf.has(x) && x <= d.today);
             const future = d.planned.filter(x => !conf.has(x) && x > d.today);
             const notes = d.items.filter(x => x.esito !== 'Svolto' || x.nota).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.name.localeCompare(b.name));
-            return { P, days, weeks, people, todo, future, notes, items: d.items, tot: { prev: people.reduce((a, o) => a + o.prev, 0), done: people.reduce((a, o) => a + o.done, 0) } };
+            return { P, days, weeks, months, people, todo, future, notes: notes.filter(x => people.some(o => o.name === x.name)), items: d.items.filter(x => people.some(o => o.name === x.name)), tot: { prev: people.reduce((a, o) => a + o.prev, 0), done: people.reduce((a, o) => a + o.done, 0) } };
         }
         const oreWLab = w => pad2(parseISO(w.from).getDate()) + '-' + pad2(parseISO(w.to).getDate()) + '/' + pad2(parseISO(w.to).getMonth() + 1);
         function oreCell(o, iso) { const x = o.byDay[iso]; return x ? (x.esito === 'Assente' ? 'ASS' : fmtH(x.done)) : ''; }
+        // colonne del riepilogo: giorni (una settimana), settimane (un mese), mesi (periodi lunghi)
+        function oreCols(S) {
+            if (S.P.kind === 'm') return S.weeks.map(w => ({ lab: 'Sett. ' + oreWLab(w), v: o => o.byWeek[w.w] || 0 }));
+            if (S.P.kind === 'y') return S.months.map(m => ({ lab: MESI[+m.slice(5) - 1].slice(0, 3) + ' ' + m.slice(0, 4), v: o => (o.byMonth || {})[m] || 0 }));
+            return S.days.map(x => ({ lab: ORE_DN[parseISO(x).getDay()].slice(0, 3) + ' ' + oreDmy(x).slice(0, 5), v: o => o.byDay[x] ? o.byDay[x].done : 0 }));
+        }
         function oreRenderRep() {
             const S = ore.rep, P = S.P;
             let h = '<div class="ore-tot"><span>' + esc(P.label) + '</span><span>Ore svolte: <b>' + fmtH(S.tot.done) + ' h</b></span><span>Previste: <b>' + fmtH(S.tot.prev) + ' h</b></span><span>Differenza: <b>' + oreDiff(Math.round((S.tot.done - S.tot.prev) * 100) / 100) + ' h</b></span></div>';
             if (S.todo.length) h += '<div class="ore-warn">⚠ <b>' + S.todo.length + (S.todo.length === 1 ? ' giorno' : ' giorni') + ' con turni ma ore non ancora confermate</b> (NON sono nel conteggio): ' + S.todo.map(x => '<button type="button" class="btn btn-small btn-del" style="padding:2px 8px;margin:2px" data-ore="repday" data-d="' + x + '">' + oreDmy(x).slice(0, 5) + '</button>').join('') + '</div>';
             if (!S.people.length) { $('oreRep').innerHTML = h + '<p class="muted">Nessuna ora confermata in questo periodo.</p>'; return; }
-            const cols = P.kind === 'w' ? S.days : S.weeks;
+            const cols = oreCols(S);
             h += '<div class="table-responsive"><table class="ore-grid"><thead><tr><th>Persona</th>' +
-                (P.kind === 'w' ? S.days.map(x => '<th>' + ORE_DN[parseISO(x).getDay()].slice(0, 3) + '<br>' + oreDmy(x).slice(0, 5) + '</th>').join('') : S.weeks.map(w => '<th>Sett.<br>' + oreWLab(w) + '</th>').join('')) +
+                cols.map(c => '<th>' + esc(c.lab).replace(' ', '<br>') + '</th>').join('') +
                 '<th>Ore svolte</th><th>Previste</th><th>Differenza</th><th>Giorni lavorati</th><th>Assenze</th></tr></thead><tbody>';
             const tdD = (o, x) => { const v = oreCell(o, x), c = v === 'ASS' ? 'abs' : (!o.byDay[x] && S.todo.indexOf(x) >= 0 ? 'miss' : ''); return '<td class="' + c + '"' + (o.byDay[x] && o.byDay[x].nota ? ' title="' + esc(o.byDay[x].nota) + '"' : '') + '>' + (v || (c === 'miss' ? '?' : '')) + '</td>'; };
             S.people.forEach(o => {
                 const df = Math.round((o.done - o.prev) * 100) / 100;
-                h += '<tr><td><b>' + esc(o.name) + '</b></td>' + (P.kind === 'w' ? S.days.map(x => tdD(o, x)).join('') : S.weeks.map(w => '<td>' + fmtH(o.byWeek[w.w] || 0) + '</td>').join('')) +
+                h += '<tr><td><b>' + esc(o.name) + '</b></td>' + (P.kind === 'w' ? S.days.map(x => tdD(o, x)).join('') : cols.map(c => '<td>' + fmtH(c.v(o)) + '</td>').join('')) +
                     '<td><b>' + fmtH(o.done) + '</b></td><td>' + fmtH(o.prev) + '</td><td class="' + (df > 0 ? 'pos' : df < 0 ? 'neg' : '') + '">' + oreDiff(df) + '</td><td>' + o.days + '</td><td>' + (o.abs || '') + '</td></tr>';
             });
-            h += '<tr class="tot"><td>TOTALE</td>' + cols.map(c => '<td>' + fmtH(S.people.reduce((a, o) => a + (P.kind === 'w' ? (o.byDay[c] ? o.byDay[c].done : 0) : (o.byWeek[c.w] || 0)), 0)) + '</td>').join('') +
+            h += '<tr class="tot"><td>TOTALE</td>' + cols.map(c => '<td>' + fmtH(S.people.reduce((a, o) => a + c.v(o), 0)) + '</td>').join('') +
                 '<td>' + fmtH(S.tot.done) + '</td><td>' + fmtH(S.tot.prev) + '</td><td>' + oreDiff(Math.round((S.tot.done - S.tot.prev) * 100) / 100) + '</td><td></td><td></td></tr></tbody></table></div>';
             if (S.notes.length) h += '<details class="ore-rest"><summary>Assenze, ore diverse e note del periodo (' + S.notes.length + ')</summary><ul class="ore-notes">' +
                 S.notes.map(x => '<li><b>' + oreDmy(x.date) + '</b> · ' + esc(x.name) + ' · ' + esc(x.esito) + ': ' + fmtH(x.done) + ' h su ' + fmtH(x.prev) + (x.nota ? ' — <i>' + esc(x.nota) + '</i>' : '') + '</li>').join('') + '</ul></details>';
-            h += '<p class="hint-left">Per le buste paga scarica l\'<b>Excel</b>: trovi il riepilogo, le ore giorno per giorno e il dettaglio con le note.</p>';
             $('oreRep').innerHTML = h;
         }
         function oreFile(ext) { return 'ore_svolte_' + ore.rep.P.label.replace(/[^A-Za-z0-9]+/g, '_') + '.' + ext; }
-        function oreXlsx() {
-            const S = ore.rep; if (!S) return;
-            const P = S.P, r2 = n => Math.round(n * 100) / 100;
-            const sum = { name: 'Riepilogo', header: ['Persona', 'Ore svolte', 'Ore previste', 'Differenza', 'Giorni lavorati', 'Assenze', 'Giorni con ore diverse'].concat(P.kind === 'm' ? S.weeks.map(w => 'Sett. ' + oreWLab(w)) : []),
-                widths: [30, 12, 12, 12, 14, 10, 18].concat(P.kind === 'm' ? S.weeks.map(() => 13) : []),
-                rows: S.people.map(o => [o.name, o.done, o.prev, r2(o.done - o.prev), o.days, o.abs, o.diff].concat(P.kind === 'm' ? S.weeks.map(w => r2(o.byWeek[w.w] || 0)) : []))
-                    .concat([['TOTALE', r2(S.tot.done), r2(S.tot.prev), r2(S.tot.done - S.tot.prev), '', '', ''].concat(P.kind === 'm' ? S.weeks.map(w => r2(S.people.reduce((a, o) => a + (o.byWeek[w.w] || 0), 0))) : [])]) };
-            const grid = { name: 'Giorno per giorno', header: ['Persona'].concat(S.days.map(x => ORE_DN[parseISO(x).getDay()].slice(0, 3) + ' ' + oreDmy(x).slice(0, 5)), ['Totale']), widths: [30].concat(S.days.map(() => 10), [10]),
+        function oreSheets() {
+            const S = ore.rep; if (!S) return [];
+            const P = S.P, r2 = n => Math.round(n * 100) / 100, cols = P.kind === 'w' ? [] : oreCols(S);
+            const sum = { name: 'Ore per persona', header: ['Persona', 'Ore svolte', 'Ore previste', 'Differenza', 'Giorni lavorati', 'Assenze', 'Giorni con ore diverse'].concat(cols.map(c => c.lab)),
+                widths: [30, 12, 12, 12, 14, 10, 18].concat(cols.map(() => 13)),
+                rows: S.people.map(o => [o.name, o.done, o.prev, r2(o.done - o.prev), o.days, o.abs, o.diff].concat(cols.map(c => r2(c.v(o)))))
+                    .concat([['TOTALE', r2(S.tot.done), r2(S.tot.prev), r2(S.tot.done - S.tot.prev), '', '', ''].concat(cols.map(c => r2(S.people.reduce((a, o) => a + c.v(o), 0))))]) };
+            const grid = { name: 'Ore giorno per giorno', header: ['Persona'].concat(S.days.map(x => ORE_DN[parseISO(x).getDay()].slice(0, 3) + ' ' + oreDmy(x).slice(0, 5)), ['Totale']), widths: [30].concat(S.days.map(() => 10), [10]),
                 rows: S.people.map(o => [o.name].concat(S.days.map(x => o.byDay[x] ? (o.byDay[x].esito === 'Assente' ? 'ASSENTE' : o.byDay[x].done) : ''), [o.done])) };
-            const det = { name: 'Dettaglio', header: ['Data', 'Giorno', 'Persona', 'Righe orario', 'Orario previsto', 'Ore previste', 'Ore svolte', 'Esito', 'Nota', 'Confermato da', 'Confermato il'], widths: [12, 11, 28, 22, 34, 12, 11, 13, 40, 14, 18],
+            const det = { name: 'Ore dettaglio e note', header: ['Data', 'Giorno', 'Persona', 'Righe orario', 'Orario previsto', 'Ore previste', 'Ore svolte', 'Esito', 'Nota', 'Confermato da', 'Confermato il'], widths: [12, 11, 28, 22, 34, 12, 11, 13, 40, 14, 18],
                 rows: S.items.slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.name.localeCompare(b.name)).map(x => [{ date: x.date }, ORE_DN[parseISO(x.date).getDay()], x.name, x.rows, x.plan, x.prev, x.done, x.esito, x.nota, x.by, x.at]) };
             const sheets = [sum, grid, det];
-            if (S.todo.length) sheets.push({ name: 'Da confermare', header: ['Giorno con turni ma ore NON confermate (non conteggiato)'], widths: [50], rows: S.todo.map(x => [ORE_DN[parseISO(x).getDay()] + ' ' + oreDmy(x)]) });
-            saveBlobAdmin(buildXlsxMulti(sheets), oreFile('xlsx'));
-        }
-        function orePdf() {
-            const S = ore.rep; if (!S) return;
-            const P = S.P, doc = pdfDoc('HR Orion - Ore svolte');
-            doc.line('Periodo: ' + P.label + '  -  sono conteggiate solo le ore confermate');
-            doc.kpis([[fmtH(S.tot.done) + ' h', 'Ore svolte'], [fmtH(S.tot.prev) + ' h', 'Ore previste'], [oreDiff(Math.round((S.tot.done - S.tot.prev) * 100) / 100) + ' h', 'Differenza'], [String(S.todo.length), 'Giorni da confermare']]);
-            if (S.todo.length) doc.line('ATTENZIONE - giorni con turni ma ore non confermate (non conteggiati): ' + S.todo.map(oreDmy).join(', '));
-            doc.title('Riepilogo per persona');
-            doc.table([{ t: 'Persona', w: 30 }].concat(P.kind === 'm' ? S.weeks.map(w => ({ t: 'Sett. ' + oreWLab(w), w: 11, a: 'r' })) : [], [{ t: 'Svolte', w: 10, a: 'r' }, { t: 'Previste', w: 10, a: 'r' }, { t: 'Diff.', w: 9, a: 'r' }, { t: 'Giorni', w: 8, a: 'r' }, { t: 'Assenze', w: 9, a: 'r' }]),
-                S.people.map(o => ({ cells: [o.name].concat(P.kind === 'm' ? S.weeks.map(w => fmtH(o.byWeek[w.w] || 0)) : [], [fmtH(o.done), fmtH(o.prev), oreDiff(Math.round((o.done - o.prev) * 100) / 100), String(o.days), String(o.abs || '')]) }))
-                    .concat([{ cells: ['TOTALE'].concat(P.kind === 'm' ? S.weeks.map(w => fmtH(S.people.reduce((a, o) => a + (o.byWeek[w.w] || 0), 0))) : [], [fmtH(S.tot.done), fmtH(S.tot.prev), oreDiff(Math.round((S.tot.done - S.tot.prev) * 100) / 100), '', '']), bold: true, fill: '#dbe4f5' }]));
-            doc.title('Giorno per giorno (ASS = assente, ? = da confermare)');
-            doc.table([{ t: 'Persona', w: P.kind === 'w' ? 20 : 9 }].concat(S.days.map(x => ({ t: P.kind === 'w' ? ORE_DN[parseISO(x).getDay()].slice(0, 3) + ' ' + oreDmy(x).slice(0, 5) : oreDmy(x).slice(0, 2), w: P.kind === 'w' ? 9 : 2.3, a: 'c' })), [{ t: 'Tot', w: P.kind === 'w' ? 8 : 3, a: 'r' }]),
-                S.people.map(o => ({ cells: [o.name].concat(S.days.map(x => oreCell(o, x) || (S.todo.indexOf(x) >= 0 ? '?' : '')), [fmtH(o.done)]) })));
-            if (S.notes.length) {
-                doc.title('Assenze, ore diverse e note');
-                doc.table([{ t: 'Data', w: 10 }, { t: 'Persona', w: 22 }, { t: 'Esito', w: 12 }, { t: 'Svolte', w: 8, a: 'r' }, { t: 'Previste', w: 8, a: 'r' }, { t: 'Nota', w: 40 }],
-                    S.notes.map(x => ({ cells: [oreDmy(x.date), x.name, x.esito, fmtH(x.done), fmtH(x.prev), x.nota || '-'], fill: x.esito === 'Assente' ? '#fde2e2' : '' })));
-            }
-            saveBlobAdmin(doc.build(), oreFile('pdf'));
+            if (S.todo.length) sheets.push({ name: 'Ore da confermare', header: ['Giorno con turni ma ore NON confermate (non conteggiato)'], widths: [50], rows: S.todo.map(x => [ORE_DN[parseISO(x).getDay()] + ' ' + oreDmy(x)]) });
+            return sheets;
         }
 
         function renderSchedule() {
-            const sub = lsGet('hr_schsub') === 'ore' ? 'ore' : 'week';
+            const sub = ['ore', 'rep'].includes(lsGet('hr_schsub')) ? lsGet('hr_schsub') : 'week';
             if (schPass !== adminPassword) { schPass = adminPassword; schCfg = null; schLoadInit().then(() => { if (schCfg) oreStrip(); }); showSchSub(sub); return; }
             if (schCfg && schData) drawSchedule();
             showSchSub(sub, true);
